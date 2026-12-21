@@ -6,3 +6,4 @@ files  = tools/bench/*.raku
 check  = output
 limit  = 120
 skip   = pi.raku: needs Raku++'s own --rat=fat to be exact
+skip   = precomp-table.raku: it times Raku++ itself, whichever engine runs it
