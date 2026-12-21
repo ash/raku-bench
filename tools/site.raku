@@ -40,8 +40,8 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     # ratios and counts do not go negative; the breathing room below the lowest
     # point should not invent an axis label that cannot happen
     $ymin = 0 if $ymin < 0 && $floor >= 0;
-    my sub X($i) { $n == 1 ?? ($w + $padl - $padr) / 2 !! $padl + ($w - $padl - $padr) * $i / ($n - 1) }
-    my sub Y($v) { $padt + ($h - $padt - $padb) * (1 - ($v - $ymin) / ($ymax - $ymin)) }
+    my sub px($i) { $n == 1 ?? ($w + $padl - $padr) / 2 !! $padl + ($w - $padl - $padr) * $i / ($n - 1) }
+    my sub py($v) { $padt + ($h - $padt - $padb) * (1 - ($v - $ymin) / ($ymax - $ymin)) }
     my $id = 'c' ~ $chart-n++;
     my @svg;
     @svg.push: qq[<svg viewBox="0 0 $w $h" role="img" style="width:100%;max-width:{$w}px"]
@@ -52,7 +52,7 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     my $last-label = '';
     for ^5 -> $g {
         my $v = $ymin + ($ymax - $ymin) * $g / 4;
-        my $y = sprintf('%.1f', Y($v));
+        my $y = sprintf('%.1f', py($v));
         @svg.push: qq[<line x1="$padl" y1="$y" x2="{$w - $padr}" y2="$y" stroke="#e3e3de" stroke-width="1"/>];
         my $label = sprintf('%.4g', $v) ~ $unit;
         next if $label eq $last-label;
@@ -62,12 +62,12 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     my $step = ($n / 7).ceiling max 1;
     for ^$n -> $i {
         next unless $i %% $step || $i == $n - 1;
-        @svg.push: qq[<text x="{sprintf('%.1f', X($i))}" y="{$h - 6}" text-anchor="middle" font-size="9" fill="#8a8a83">{@dates[$i].substr(2)}</text>];
+        @svg.push: qq[<text x="{sprintf('%.1f', px($i))}" y="{$h - 6}" text-anchor="middle" font-size="9" fill="#8a8a83">{@dates[$i].substr(2)}</text>];
     }
     # A <title> belongs to its own element: as a bare child of <svg> it became
     # the tooltip for the entire chart instead of the marker it described.
     for @marks -> $m {
-        my $x = sprintf('%.1f', X($m<i>));
+        my $x = sprintf('%.1f', px($m<i>));
         @svg.push: qq[<g class="mark" data-i="{$m<i>}" data-text="{esc($m<text>)}">]
                  ~ qq[<line x1="$x" y1="$padt" x2="$x" y2="{$h - $padb}" stroke="#c9a227" stroke-width="1" stroke-dasharray="3,3"/>]
                  ~ qq[<title>{esc($m<text>)}</title></g>];
@@ -75,13 +75,13 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     @svg.push: qq[<line class="guide" x1="0" y1="$padt" x2="0" y2="{$h - $padb}" stroke="#26261f" stroke-width="1" opacity="0.28" style="display:none"/>];
     for @series -> %s {
         my @defined = (^$n).grep({ %s<values>[$_].defined });
-        my @pts = @defined.map({ sprintf('%.1f,%.1f', X($_), Y(%s<values>[$_])) });
+        my @pts = @defined.map({ sprintf('%.1f,%.1f', px($_), py(%s<values>[$_])) });
         @svg.push: qq[<g class="s" data-name="{esc(%s<name>)}" data-color="{%s<color>}">];
         if @pts > 1 {
             @svg.push: qq[<polyline points="{@pts.join(' ')}" fill="none" stroke="{%s<color>}" stroke-width="2"/>];
         }
         for @defined -> $i {
-            @svg.push: qq[<circle data-i="$i" data-v="{sprintf('%.4g', %s<values>[$i])}" cx="{sprintf('%.1f', X($i))}" cy="{sprintf('%.1f', Y(%s<values>[$i]))}" r="2.6" fill="{%s<color>}"><title>{@dates[$i]}: {sprintf('%.4g', %s<values>[$i])}$unit — {esc(%s<name>)}</title></circle>];
+            @svg.push: qq[<circle data-i="$i" data-v="{sprintf('%.4g', %s<values>[$i])}" cx="{sprintf('%.1f', px($i))}" cy="{sprintf('%.1f', py(%s<values>[$i]))}" r="2.6" fill="{%s<color>}"><title>{@dates[$i]}: {sprintf('%.4g', %s<values>[$i])}$unit — {esc(%s<name>)}</title></circle>];
         }
         @svg.push: '</g>';
     }
@@ -98,10 +98,12 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     qq[<div class="chart" id="$id">{@svg.join("\n")}<div class="legend">{$legend}{$allnone}</div></div>]
 }
 
-# A colour per engine that stays the same on every page
-my @palette = '#26261f', '#1d5b8c', '#c2410c', '#2a6f4e', '#7c3aed', '#9a7d1f';
-my %colour;
-sub colour(Str $e) { %colour{$e} //= @palette[%colour.elems % @palette] }
+# A colour per engine that is the same on every page and in every chart: the
+# known ones by name, any other by its place among the others
+my %colour = rakudo => '#26261f', rakupp => '#1d5b8c', rakupp-exe => '#6fa8dc',
+             mutsu => '#c2410c', microraku => '#2a6f4e';
+my @spare = '#7c3aed', '#9a7d1f', '#be185d', '#0f766e';
+sub colour(Str $e) { %colour{$e} //= @spare[(%colour.elems - 5) % @spare] }
 
 sub fmt-x($x) { $x.defined && $x ~~ Real && $x > 0 ?? ($x >= 10 ?? $x.fmt('%.0f') !! $x.fmt('%.2g').subst(/'e'.*/, '')) ~ '×' !! '—' }
 sub x2($x)   { $x.defined && $x ~~ Real && $x > 0 ?? $x.fmt($x >= 10 ?? '%.1f' !! '%.2f') ~ '×' !! '—' }
@@ -149,9 +151,18 @@ sub summary-rows(%r) {
     })
 }
 
+# what an engine that compiles each program did with them
+sub build-line(%r, Str $e --> Str) {
+    my %b = builds(%r, $e);
+    return '' unless %b;
+    my @parts = <native bundled uncompiled>.grep({ %b{$_} }).map({ "{%b{$_}} $_" });
+    "{@parts.join(', ')}; building took {(%b<seconds> // 0).fmt('%.0f')} s in all"
+}
+
 sub engines-list(%r) {
     '<div class="engines">' ~ %r<engines>.map({
-        qq[<span class="swatch" style="background:{colour($_)}"></span><b>{esc($_)}</b> <code>{esc(%r<about>{$_})}</code>]
+        my $b = build-line(%r, $_);
+        qq[<span class="swatch" style="background:{colour($_)}"></span><b>{esc($_)}</b> <code>{esc(%r<about>{$_})}</code>{$b ?? " — $b" !! ''}]
     }).join('<br>') ~ '</div>'
 }
 
@@ -175,13 +186,13 @@ sub the-run(%r --> Str) {
                 my $c = %r<cell>{$p}{$e};
                 !$c ?? '<td class="num dim">—</td>'
                     !! answered($c<verdict>)
-                        ?? qq[<td class="num" title="{($c<instr> / 1e9).fmt('%.2f')} billion instructions, {($c<kib> / 1024).fmt('%.0f')} MB">{seconds($c<wall>)}{$c<verdict> eq 'unchecked' ?? ' ?' !! ''}</td>]
+                        ?? qq[<td class="num" title="{($c<instr> / 1e9).fmt('%.2f')} billion instructions, {($c<kib> / 1024).fmt('%.0f')} MB{$c<build> ?? ", built in {seconds($c<build-wall>)} s" !! ''}">{seconds($c<wall>)}{$c<verdict> eq 'unchecked' ?? ' ?' !! ''}{($c<build> // '') eq 'bundled' ?? ' b' !! ''}</td>]
                         !! qq[<td class="num bad">{esc($c<verdict>)}</td>]
             }).join ~ '</tr>'
         }).join("\n");
         $programs = qq:to/END/;
         <h2>Each program</h2>
-        <p class="sub">Median seconds of the runs. A program that gave no right answer has no time. <code>?</code>: the answer could not be checked, because the reference prints nothing or something different each time. Point at a time for instructions and memory.{%r<overhead> ?? " Starting and timing a program adds %r<overhead> s to each." !! ''}</p>
+        <p class="sub">Median seconds of the runs. A program that gave no right answer has no time. <code>?</code>: the answer could not be checked, because the reference prints nothing or something different each time. Point at a time for instructions and memory.{%r<engines>.first({ builds(%r, $_) }) ?? ' <code>b</code>: the compiler bundled its interpreter into the binary, because it cannot compile that program yet.' !! ''}{%r<overhead> ?? " Starting and timing a program adds %r<overhead> s to each." !! ''}</p>
         <div class="scroll"><table><thead><tr><th>program</th>{@names.map({ qq[<th class="num">{esc($_)}</th>] }).join}</tr></thead><tbody>
         $rows
         </tbody></table></div>
@@ -237,8 +248,9 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             }
             @parts.push: qq:to/END/;
             <h3><a href="{run-page(%last)}">{esc(%last<title>)}</a></h3>
-            <p class="sub">{%last<date>}, {+%last<programs>} programs, {@history.elems} run{@history == 1 ?? '' !! 's'} so far.</p>
+            <p class="sub">{%last<date>}, {+%last<programs>} program{%last<programs> == 1 ?? '' !! 's'}, {@history.elems} run{@history == 1 ?? '' !! 's'} so far.</p>
             {notes(%last)}
+            {%last<engines>.map(-> $e { my $b = build-line(%last, $e); $b ?? qq[<p class="sub">{esc($e)} built the programs first: $b. The time is the binary's.</p>] !! '' }).join}
             <div class="scroll"><table><thead>{$head}</thead><tbody>{$rows}</tbody></table></div>
             $chart
             END

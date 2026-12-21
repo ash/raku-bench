@@ -3,7 +3,7 @@ unit module Results;
 # Reads the files bench.raku writes. report.raku and tools/site.raku both use it,
 # so the two can never read a file differently.
 
-our @VERDICTS is export = <pass same close unchecked excluded partial differs failed crashed timeout>;
+our @VERDICTS is export = <pass same close unchecked excluded partial differs failed crashed timeout uncompiled>;
 
 #| A verdict that comes with a usable time: the answer was right, or could not be checked
 sub answered(Str $v --> Bool) is export { so $v eq 'same' | 'close' | 'unchecked' }
@@ -29,14 +29,21 @@ sub read-run(IO::Path $f --> Hash) is export {
     }
     my @rows = @lines.grep({ !.starts-with('#') }).skip(1).map({ [ .split("\t") ] });
     my @programs = @rows.map(*[0]).unique;
+    # Round 0 is the build of an engine that compiles each program first.
     my %runs;
-    %runs{.[0]}{.[2]}.push($_) for @rows;
+    my %build;
+    for @rows { if .[1] eq '0' { %build{.[0]}{.[2]} = $_ } else { %runs{.[0]}{.[2]}.push($_) } }
     my %cell;
     for @programs -> $p {
         for @engines -> $e {
             my @r = (%runs{$p}{$e} // ()).list;
-            next unless @r;
+            my $b = %build{$p}{$e};
+            unless @r {
+                %cell{$p}{$e} = %( verdict => $b[3], build => $b[3], build-wall => $b[5].Num ) if $b;
+                next;
+            }
             %cell{$p}{$e} = %(
+                |($b ?? (build => $b[3], build-wall => $b[5].Num) !! ()),
                 verdict => @r[*-1][3],
                 wall    => median(@r.map(*[5].Num)),
                 instr   => median(@r.map(*[8].Num)),
@@ -75,6 +82,19 @@ sub speedup(%run, Str $engine, Str $by = 'wall' --> List) is export {
         @r.push: log($a{$by} / $b{$by});
     }
     @r ?? (exp(@r.sum / @r), +@r) !! (Num, 0)
+}
+
+#| For an engine that compiles each program first: how many builds came out
+#| native, bundled or not at all, and the seconds they took
+sub builds(%run, Str $engine --> Hash) is export {
+    my %b;
+    for %run<programs>.list -> $p {
+        my $c = %run<cell>{$p}{$engine} // next;
+        next unless $c<build>;
+        %b{$c<build>}++;
+        %b<seconds> += $c<build-wall>;
+    }
+    %b
 }
 
 sub seconds($s --> Str) is export { $s.fmt($s < 0.1 ?? '%.3f' !! '%.2f') }

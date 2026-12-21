@@ -24,13 +24,13 @@ sub MAIN(Str $file?) {
     for @names -> $e { say "| $e | {@verdicts.map(-> $v { %tally{$e}{$v} // 0 }).join(' | ')} |" }
 
     return if %r<check> ne 'output';
-    say "\nMedian seconds of the runs; a program that gave no right answer has no time. {%r<overhead> ?? "Starting and timing a program adds %r<overhead> s to each. " !! ''}`?`: the answer could not be checked.\n";
+    say "\nMedian seconds of the runs; a program that gave no right answer has no time. {%r<overhead> ?? "Starting and timing a program adds %r<overhead> s to each. " !! ''}`?`: the answer could not be checked.{%r<engines>.first({ %r<about>{$_}.contains('compiling with') }) ?? ' `b`: the compiler bundled its interpreter, as it cannot compile the program yet.' !! ''}\n";
     say "| program | {@names.join(' | ')} |";
     say "|---|{'---:|' x @names}";
     for %r<programs>.list -> $p {
         my @cells = @names.map(-> $e {
             my $c = %r<cell>{$p}{$e};
-            !$c ?? '-' !! answered($c<verdict>) ?? seconds($c<wall>) ~ ($c<verdict> eq 'unchecked' ?? ' ?' !! '') !! $c<verdict>
+            !$c ?? '-' !! answered($c<verdict>) ?? seconds($c<wall>) ~ ($c<verdict> eq 'unchecked' ?? ' ?' !! '') ~ (($c<build> // '') eq 'bundled' ?? ' b' !! '') !! $c<verdict>
         });
         say "| {$p.IO.basename.subst(/'.raku'$/, '')} | {@cells.join(' | ')} |";
     }

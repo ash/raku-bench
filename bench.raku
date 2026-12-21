@@ -21,7 +21,13 @@ sub lines-of(IO::Path $f) { $f.lines.map(*.trim).grep({ $_ && !.starts-with('#')
 sub read-engines() {
     my $f = $here.add('engines.conf');
     die "no engines.conf: copy engines.example.conf and edit it" unless $f.e;
-    lines-of($f).grep({ !.contains('=') }).map({ my @w = expand($_).words; %( name => @w[0], cmd => [@w[1..*]] ) }).list
+    lines-of($f).grep({ !.contains('=') }).map({
+        my @w = expand($_).words;
+        # `NAME compile COMMAND`: an engine that builds each program into a binary first
+        @w[1] eq 'compile'
+            ?? %( name => @w[0], compile => [@w[2..*]], bin => {} )
+            !! %( name => @w[0], cmd => [@w[1..*]] )
+    }).list
 }
 
 # The `machine = NAME` line of engines.conf: the folder this machine's results go in
@@ -92,9 +98,31 @@ sub unfudged(%s, IO::Path $root, IO::Path $to) {
 my $tmp = $*TMPDIR.add("raku-bench-$*PID");
 
 sub run-one(%e, %s, Str $file --> Hash) {
-    my %r = timed($tmp, %s<root>.IO, +%s<limit>, |%e<cmd>, $file, |%s<args>.words);
+    my @cmd = %e<compile> ?? %e<bin>{$file} !! (|%e<cmd>, $file);
+    my %r = timed($tmp, %s<root>.IO, +%s<limit>, |@cmd, |%s<args>.words);
     %r<out> = $tmp.add('out').slurp(:enc<utf8-c8>);
     %r
+}
+
+# Builds a program for an engine with a compile step, untimed by the rounds: the
+# build gets a line of its own, round 0, whose verdict is `native` or `bundled`
+# (Raku++ embedded its interpreter for what it cannot compile yet) or
+# `uncompiled`. A binary's very first start is dearer than the next, so it is
+# started once before it is timed.
+my $built = 0;
+sub compile-one(%e, %s, Str $file --> List) {
+    my $out = $tmp.add("bin-{%e<name>}-{$built++}").Str;
+    my @cmd = %e<compile>.map({ .subst('{file}', $file).subst('{out}', $out) });
+    my %r = timed($tmp, %s<root>.IO, +(%s<compile-limit> // 900), |@cmd);
+    if %r<late> || %r<exit> != 0 || !$out.IO.e {
+        %e<bin>{$file}:delete;
+        return 'uncompiled', %r;
+    }
+    %e<bin>{$file} = $out;
+    my $info = first-line(%e<compile>[0], '--exe-info', $out);
+    my $mode = $info ~~ / '"mode":"' (\w+) '"' / ?? ~$0 !! 'compiled';
+    timed($tmp, %s<root>.IO, +%s<limit>, $out, |%s<args>.words);
+    ($mode eq 'bundle' ?? 'bundled' !! $mode), %r
 }
 
 # mutsu's benchmarks print how long their timed part took: never an answer
@@ -179,13 +207,15 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     put-line "# system={first-line('uname', '-srm')}";
     # A version alone does not say which build it was, so the file's hash goes with it.
     for @run -> %e {
-        my $sha = first-line('shasum', '-a', '256', %e<cmd>[0]).substr(0, 12);
-        put-line "# engine %e<name>={first-line(|%e<cmd>, '--version') || 'no --version'}{$sha ?? " [$sha]" !! ''}";
+        my $bin = (%e<cmd> // %e<compile>)[0];
+        my $sha = first-line('shasum', '-a', '256', $bin).substr(0, 12);
+        my $how = %e<compile> ?? ', compiling with ' ~ %e<compile>.skip.grep({ .starts-with('-') && $_ ne '-o' }).join(' ') !! '';
+        put-line "# engine %e<name>={first-line($bin, '--version') || 'no --version'}{$how}{$sha ?? " [$sha]" !! ''}";
     }
     put-line <program round engine verdict exit wall cpu kib instructions load>;
 
     # The first start of a binary is several times dearer than the next ones.
-    run-one($_, %s, @files[0]) for @run;
+    run-one($_, %s, @files[0]) for @run.grep({ !.<compile> });
 
     my $turn = 0;
     for @files -> $file {
@@ -202,9 +232,14 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
             $unstable = answer(run-one($ref, %s, $file)<out>) ne answer(%ref<out>);
         }
         my %seen;
+        for @run.grep(*.<compile>) -> %e {
+            my ($v, %r) = compile-one(%e, %s, $file);
+            put-line $file, 0, %e<name>, $v, |%r<exit wall cpu kib instr>, '';
+            %seen{%e<name>} = $v if $v eq 'uncompiled';
+        }
         for 1..$rounds -> $round {
             for @run.rotate($turn++) -> %e {
-                next if (%seen{%e<name>} // '') eq 'timeout';      # once is enough
+                next if (%seen{%e<name>} // '') eq 'timeout' | 'uncompiled';   # once is enough
                 my %r = run-one(%e, %s, $file);
                 my $v = verdict(%s, %r, %ref, $unstable);
                 %seen{%e<name>} = $v;
@@ -212,6 +247,7 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
                 put-line $file, $round, %e<name>, $v, |%r<exit wall cpu kib instr>, $load;
             }
         }
+        for @run.grep(*.<compile>) { .IO.unlink with .<bin>{$file}:delete }
         say "$file  ", @run.map({ "$_<name>: " ~ (%seen{$_<name>} // '-') }).join(', ');
     }
     $out.close;

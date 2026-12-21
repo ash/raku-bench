@@ -22,6 +22,22 @@ but not on Windows.
 | `--first=N` | only the first N programs |
 | `--engines=a,b` | only these engines |
 
+## Engines that compile
+
+An engine can build each program before it runs it. Raku++'s `--exe`, which
+turns a program into C++ and then into a native binary, is one:
+
+```
+rakupp-exe  compile $HOME/rakupp/build/rakupp --exe {file} -o {out}
+```
+
+`{file}` is the program and `{out}` the binary. The build is timed by itself
+and gets a line of its own in the results, round 0, whose verdict says what
+came out: `native`, `bundled` (Raku++ embedded its interpreter, because it
+cannot compile that program yet; the report marks its time `b`) or
+`uncompiled`. The binary is started once untimed, because a new file's first
+start is slower than any after it, and then timed like every other engine.
+
 ## The suites
 
 Nothing is copied into this repository. A file in `suites/` says where a
@@ -63,6 +79,7 @@ or the environment variable that `env` names.
 | `crashed`, `timeout` | killed by a signal, or by the suite's `limit` in seconds |
 | `unchecked` | the reference prints nothing, fails, or answers differently each time |
 | `excluded` | a project's own test that the reference does not pass |
+| `uncompiled` | an engine that compiles could not build the program |
 
 The reference is the first engine in `engines.conf`.
 
