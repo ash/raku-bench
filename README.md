@@ -6,7 +6,7 @@ they answer, and records how long they took.
 ## Running
 
 ```sh
-cp engines.example.conf engines.conf      # then put in your paths
+cp engines.example.conf engines.conf      # then put in your paths and machine name
 raku bench.raku fieldwork --rounds=3    # one suite, on every engine
 raku report.raku                          # the newest results, as Markdown
 ```
@@ -68,7 +68,12 @@ The reference is the first engine in `engines.conf`.
 
 ## Results
 
-Each run writes a new file in `results/`: the engines with their versions and a
+The results are kept in this repository, so the history is in git. Commit full
+runs, not trials. A line `# note=…` near the top of a file says something
+worth knowing about the run, and the report prints it.
+
+Each run writes a new file in `results/MACHINE/`, where MACHINE is the name in
+`engines.conf`, such as `mac-m4` or `linux-ryzen7`. The file has the engines with their versions and a
 hash of each binary, the suite's commit, then a line for every single run with
 its verdict, wall and CPU seconds, peak memory, instructions retired and the
 machine's load. On a busy machine the instructions are steadier than the

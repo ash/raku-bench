@@ -4,8 +4,8 @@
 #
 # Any Raku runs this file. The programs run strictly one at a time, and the
 # engine that goes first changes from one program and round to the next.
-# The runs are appended to a new file in results/, one line each, as they
-# finish; `report.raku` makes a table of it.
+# The runs are appended to a new file in results/MACHINE/, one line each, as
+# they finish; `report.raku` makes a table of it.
 
 use lib $*PROGRAM.absolute.IO.parent.add('lib').Str;
 use Timed;
@@ -21,7 +21,16 @@ sub lines-of(IO::Path $f) { $f.lines.map(*.trim).grep({ $_ && !.starts-with('#')
 sub read-engines() {
     my $f = $here.add('engines.conf');
     die "no engines.conf: copy engines.example.conf and edit it" unless $f.e;
-    lines-of($f).map({ my @w = expand($_).words; %( name => @w[0], cmd => [@w[1..*]] ) }).list
+    lines-of($f).grep({ !.contains('=') }).map({ my @w = expand($_).words; %( name => @w[0], cmd => [@w[1..*]] ) }).list
+}
+
+# The `machine = NAME` line of engines.conf: the folder this machine's results go in
+sub machine-id(--> Str) {
+    my $line = lines-of($here.add('engines.conf')).first(/^ machine \s* '='/);
+    my $id = $line ?? $line.split('=', 2)[1].trim !! '';
+    die "engines.conf needs a line `machine = NAME`, as in engines.example.conf"
+        unless $id ~~ /^ <[a..z 0..9]> <[a..z 0..9 -]>* $/;
+    $id
 }
 
 sub read-suite(Str $name) {
@@ -154,9 +163,11 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     my $commit = first-line('git', '-C', ~$root, 'rev-parse', '--short', 'HEAD');
     my $dirty = first-line('git', '-C', ~$root, 'status', '--porcelain', '-uno') ?? '-modified' !! '';
     if %s<unfudge> { %s<root> = unfudged(%s, $root, $tmp.add('suite')).Str; $dirty = '' }
-    mkdir $here.add('results');
+    my $machine = machine-id();
+    my $dir = $here.add("results/$machine");
+    mkdir $dir;
     my $stamp = DateTime.now.utc.Str.substr(0, 19).trans(':' => '-');
-    my $path = $here.add("results/$stamp-$suite.tsv");
+    my $path = $dir.add("$stamp-$suite.tsv");
     my $out = $path.open(:w);
     sub put-line(*@f) { $out.say(@f.join("\t")); $out.flush }
     put-line "# suite=$suite";
@@ -164,7 +175,8 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     put-line "# check=%s<check>";
     put-line "# commit=$commit$dirty";
     put-line "# overhead={overhead($tmp)}";
-    put-line "# machine={first-line('uname', '-srm')}";
+    put-line "# machine=$machine";
+    put-line "# system={first-line('uname', '-srm')}";
     # A version alone does not say which build it was, so the file's hash goes with it.
     for @run -> %e {
         my $sha = first-line('shasum', '-a', '256', %e<cmd>[0]).substr(0, 12);
