@@ -1,0 +1,65 @@
+# Publishes bench.raku.online from results/.
+#
+# Nothing here measures anything: the runs are made on the machines and
+# committed. This only turns results/ into pages, with the released Raku++ as
+# the engine that runs the generator, and deploys them to GitHub Pages.
+name: site
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/**'
+      - 'tools/site.raku'
+      - 'lib/**'
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Fetch the released Raku++
+        run: |
+          set -e
+          url=$(gh release view --repo ash/rakupp --json assets \
+                -q '.assets[].url | select(endswith("rakupp-linux-x86_64.tar.gz"))' | head -1)
+          [ -n "$url" ] || { echo "no linux asset on the latest rakupp release" >&2; exit 1; }
+          mkdir -p "$HOME/rakupp"
+          curl -sSL --retry 3 "$url" | tar xz -C "$HOME/rakupp"
+          bin=$(find "$HOME/rakupp" -type f -name rakupp -perm -u+x | head -1)
+          [ -n "$bin" ] || { echo "no rakupp binary in the archive" >&2; exit 1; }
+          echo "RAKUPP=$bin" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build the site
+        run: '"$RAKUPP" tools/site.raku --out=site-build'
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-build
+
+      - name: Deploy to Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

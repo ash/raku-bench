@@ -1,0 +1,85 @@
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 780px; padding: 24px 16px 60px;
+       font: 15px/1.55 -apple-system, "Segoe UI", sans-serif;
+       color: #26261f; background: #faf9f5 }
+h1 { font-size: 34px; letter-spacing: -0.4px; margin: 0 0 2px }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #e3e3de; padding-bottom: 4px }
+.tagline { font-size: 18px; color: #45453d; margin: 0 0 12px }
+.sub { color: #6c6c64; margin: 2px 0 18px }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 }
+.card { flex: 1 1 150px; background: #fff; border: 1px solid #e3e3de; border-radius: 8px; padding: 10px 14px }
+.card .n { font-size: 22px; font-weight: 600 }
+.card .l { font-size: 12px; color: #6c6c64 }
+.chart { background: #fff; border: 1px solid #e3e3de; border-radius: 8px; padding: 10px; position: relative }
+.legend { font-size: 12px; color: #55554e; margin-top: 4px }
+.swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: 13px; width: 100% }
+th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid #eeeee8; white-space: nowrap }
+td:last-child { white-space: normal }
+/* a row whose detail is a diff excerpt: the three facts on one line, the
+   excerpt on its own full-width line under them, so neither crowds the
+   other and nothing wraps in the middle of a quoted output */
+.noted tr.top td { white-space: nowrap; border-bottom: 0; padding-top: 9px }
+.noted tr.note td { white-space: normal; color: #45453d; padding: 1px 0 9px 16px }
+.noted tr.note .lbl { color: #8a8a83 }
+/* the nowrap facts above set the table's width, and on a phone that width
+   pushes the detail line off into the scroll box — where a reader has to
+   drag sideways to find the one thing this section exists to say. Narrow
+   enough, let the facts wrap instead: a path over two lines beats that. */
+@media (max-width: 560px) { .noted tr.top td { white-space: normal }
+                            .noted tr.top code { overflow-wrap: anywhere } }
+.alert { background: #fbeaea; border: 1px solid #e5b8b8; border-radius: 8px; padding: 10px 14px;
+         margin-bottom: 12px }
+.good { background: #eaf3ec; border: 1px solid #b3d2bd; border-radius: 8px; padding: 10px 14px;
+        margin: 18px 0 12px }
+.ok { color: #2a6f4e }
+.fixed { font-size: 14px; color: #45453d; margin-top: 12px }
+.thin { color: #8a8a83 }
+code { font-size: 12px; background: #f1f0ea; padding: 1px 4px; border-radius: 4px }
+a { color: #1d5b8c }
+footer { margin-top: 40px; font-size: 12px; color: #8a8a83 }
+
+/* the legend doubles as a switchboard once the script is in */
+.key { font: inherit; color: inherit; background: none; border: 0; padding: 0;
+       margin: 0 12px 2px 0; cursor: default }
+.js .key { cursor: pointer }
+.js .key:hover { color: #26261f }
+.key.off { color: #b4b4ac; text-decoration: line-through }
+.key.off .swatch { background: #d8d8d0 !important } /* beats the inline colour */
+.acts { display: none; white-space: nowrap }
+.js .acts { display: inline }
+.mini { font: inherit; font-size: 11px; color: #6c6c64; background: #f1f0ea;
+        border: 1px solid #e3e3de; border-radius: 4px; padding: 0 6px; margin-left: 4px;
+        cursor: pointer }
+.mini:hover { background: #e8e7df }
+g.s.off { display: none }
+
+/* the crosshair panel */
+.tip { position: absolute; top: 10px; pointer-events: none; display: none; z-index: 2;
+       background: #fffdf7; border: 1px solid #d8d8d0; border-radius: 6px;
+       box-shadow: 0 1px 6px rgba(38,38,31,0.12); padding: 6px 8px;
+       font-size: 12px; line-height: 1.5; min-width: 150px; max-width: 330px }
+.tip-d { font-weight: 600; margin-bottom: 2px }
+.tip-d em { font-weight: 400; font-style: normal; color: #9a7d1f }
+.tip-r { display: flex; gap: 6px; align-items: baseline; white-space: nowrap }
+.tip-r .n { color: #55554e; overflow: hidden; text-overflow: ellipsis; max-width: 250px }
+.tip-r .v { margin-left: auto; font-variant-numeric: tabular-nums }
+.defs { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px;
+        margin: 12px 0 4px; font-size: 13px }
+.defs dt { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+           font-size: 12px; color: #45453d; white-space: nowrap }
+.defs dd { margin: 0; color: #55554e }
+@media (max-width: 520px) { .defs { grid-template-columns: 1fr; gap: 0 }
+                            .defs dd { margin: 0 0 8px } }
+.hint { font-size: 12px; color: #8a8a83; margin: 0 0 8px; display: none }
+.js .hint { display: block }
+
+/* raku-bench's own */
+td.num, th.num { text-align: right; padding-right: 14px; font-variant-numeric: tabular-nums }
+td.bad { color: #a33a2b }
+td.dim { color: #8a8a83 }
+.notes { background: #fbf6e6; border: 1px solid #ecdfb4; border-radius: 8px; padding: 8px 14px; margin: 12px 0; font-size: 14px }
+.notes p { margin: 3px 0 }
+.engines { font-size: 13px; color: #45453d; margin: 8px 0 }
+.engines code { font-size: 12px }

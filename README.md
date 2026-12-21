@@ -68,7 +68,15 @@ The reference is the first engine in `engines.conf`.
 
 ## Results
 
-The results are kept in this repository, so the history is in git. Commit full
+The results are kept in this repository, so the history is in git, and they
+are published at [bench.raku.online](https://bench.raku.online/): a push that
+changes `results/` rebuilds the site (`tools/site.raku`, run by the released
+Raku++ in `.github/workflows/site.yml`). To see it before pushing:
+
+```sh
+raku tools/site.raku --out=site-build     # then open site-build/index.html
+```
+ Commit full
 runs, not trials. A line `# note=…` near the top of a file says something
 worth knowing about the run, and the report prints it.
 
