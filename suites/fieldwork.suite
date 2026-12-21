@@ -1,0 +1,7 @@
+title  = Fieldwork: Anton Antonov's Raku Application Benchmarks
+source = https://github.com/antononcube/Raku-Application-Benchmarks
+env    = RAB_ROOT
+root   = $HOME/test/Raku-Application-Benchmarks
+files  = Raku/*/*.raku
+check  = output
+limit  = 300

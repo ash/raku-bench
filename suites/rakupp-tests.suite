@@ -1,0 +1,8 @@
+title  = Raku++ regression programs (home turf of Raku++)
+source = https://github.com/ash/rakupp
+env    = RAKUPP_ROOT
+root   = $HOME/rakupp
+files  = t/regression/*.raku
+check  = self
+agreed = yes
+limit  = 60

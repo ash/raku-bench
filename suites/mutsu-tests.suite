@@ -1,0 +1,8 @@
+title  = mutsu's own tests (home turf of mutsu)
+source = https://github.com/tokuhirom/mutsu
+env    = MUTSU_ROOT
+root   = $HOME/mutsu
+files  = t/*/*.t t/*/*/*.t
+check  = tap
+limit  = 60
+agreed = yes

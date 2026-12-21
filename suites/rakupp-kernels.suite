@@ -1,0 +1,8 @@
+title  = Raku++ kernels (home turf of Raku++)
+source = https://github.com/ash/rakupp
+env    = RAKUPP_ROOT
+root   = $HOME/rakupp
+files  = tools/bench/*.raku
+check  = output
+limit  = 120
+skip   = pi.raku: needs Raku++'s own --rat=fat to be exact

@@ -1,0 +1,7 @@
+title  = mutsu kernels (home turf of mutsu)
+source = https://github.com/tokuhirom/mutsu
+env    = MUTSU_ROOT
+root   = $HOME/mutsu
+files  = benchmarks/*.raku
+check  = output
+limit  = 120

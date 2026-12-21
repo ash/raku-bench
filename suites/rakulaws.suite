@@ -1,0 +1,8 @@
+title  = RakuLaws, one seed for every engine
+source = https://github.com/ash/RakuLaws
+env    = RAKULAWS_ROOT
+root   = $HOME/RakuLaws
+files  = S*/*.raku
+args   = --seed=20261221
+check  = tap
+limit  = 120

@@ -1,0 +1,201 @@
+# Runs a suite on every engine of engines.conf and records each run.
+#
+#   raku compare.raku SUITE [--rounds=N] [--only=TEXT] [--first=N] [--engines=a,b]
+#
+# Any Raku runs this file. The programs run strictly one at a time, and the
+# engine that goes first changes from one program and round to the next.
+# The runs are appended to a new file in results/, one line each, as they
+# finish; `report.raku` makes a table of it.
+
+my %*SUB-MAIN-OPTS = :named-anywhere;
+
+my $here = $*PROGRAM.absolute.IO.parent;
+
+sub expand(Str $s --> Str) { $s.subst('$HOME', %*ENV<HOME>, :g) }
+
+sub lines-of(IO::Path $f) { $f.lines.map(*.trim).grep({ $_ && !.starts-with('#') }) }
+
+sub read-engines() {
+    my $f = $here.add('engines.conf');
+    die "no engines.conf: copy engines.example.conf and edit it" unless $f.e;
+    lines-of($f).map({ my @w = expand($_).words; %( name => @w[0], cmd => [@w[1..*]] ) }).list
+}
+
+sub read-suite(Str $name) {
+    my $f = $here.add("suites/$name.suite");
+    my %s = name => $name, skip => {}, args => '';
+    for lines-of($f) -> $l {
+        my ($k, $v) = $l.split('=', 2).map(*.trim);
+        if $k eq 'skip' { my ($file, $why) = $v.split(':', 2).map(*.trim); %s<skip>{$file} = $why }
+        else { %s{$k} = $v }
+    }
+    %s<root> = %*ENV{%s<env>} // expand(%s<root>);
+    %s
+}
+
+# `a/*/*.t` relative to a directory; `*` stays inside one path part.
+sub glob(IO::Path $root, Str $pattern) {
+    my @dirs = '';
+    for $pattern.split('/') -> $part {
+        my @bits = $part.split('*');
+        my @next;
+        for @dirs -> $d {
+            my $at = $d ?? $root.add($d) !! $root;
+            next unless $at.d;
+            my @names = @bits == 1 ?? ($part,) !! $at.dir.map(*.basename).grep({
+                .chars >= @bits[0].chars + @bits[*-1].chars
+                    && .starts-with(@bits[0]) && .ends-with(@bits[*-1]) && !.starts-with('.')
+            }).sort;
+            @next.append: @names.map({ $d ?? "$d/$_" !! $_ }).grep({ $root.add($_).e });
+        }
+        @dirs = @next;
+    }
+    @dirs
+}
+
+sub first-line(*@cmd --> Str) {
+    my $p = try run(|@cmd, :out, :err);
+    return '' without $p;
+    my $o = $p.out.slurp(:close); $p.err.slurp(:close);
+    ($o.lines.grep(*.trim)[0] // '').trim
+}
+
+# The committed files of a checkout, in a directory of our own, with the comments
+# that excuse an implementation from a test (`#?rakudo todo …`) blanked. Raku++
+# obeys those by default and the others do not, so left alone they would be a
+# head start. The lines stay, so line numbers do too.
+sub unfudged(IO::Path $root, IO::Path $to) {
+    mkdir $to;
+    my $r = run('sh', '-c', 'git -C "$1" archive HEAD | tar -x -C "$2"', 'sh', $root.Str, $to.Str);
+    die "could not copy $root" unless $r.exitcode == 0;
+    run('sh', '-c', 'find "$1" -type f -name "*.t" -print0 | xargs -0 perl -pi -e \'s/^(\s*#)\?(?=\w)/$1 /\'', 'sh', $to.Str);
+    $to
+}
+
+my $tmp = $*TMPDIR.add("raku-compare-$*PID");
+
+sub run-one(%e, %s, Str $file --> Hash) {
+    my @cmd = 'perl', $here.add('tools/timed.pl').Str, %s<limit>, $tmp.Str,
+              |%e<cmd>, $file, |%s<args>.words;
+    run(|@cmd, :cwd(%s<root>));
+    my @f = $tmp.add('stats').slurp.words;
+    %( exit => +@f[0], late => +@f[1], wall => @f[2], cpu => @f[3], kib => @f[4], instr => @f[5],
+       out => $tmp.add('out').slurp(:enc<utf8-c8>) )
+}
+
+# mutsu's benchmarks print how long their timed part took: never an answer
+sub answer(Str $out) { $out.lines.grep({ !.starts-with('bench-section-seconds:') }).join("\n") }
+
+my regex number { '-'? \d+ [ '.' \d+ ]? [ <[eE]> <[+-]>? \d+ ]? }
+
+# same, close (only numbers differ, by less than a millionth) or differs
+sub alike(Str $a, Str $b --> Str) {
+    return 'same' if $a eq $b;
+    return 'differs' if $a.split(/<number>/).join("\0") ne $b.split(/<number>/).join("\0");
+    for $a.comb(/<number>/) Z $b.comb(/<number>/) -> ($x, $y) {
+        next if $x eq $y;
+        my ($p, $q) = $x.Num, $y.Num;
+        return 'differs' if ($p - $q).abs > 1e-6 * max($p.abs, $q.abs, 1e-6);
+    }
+    'close'
+}
+
+# passed and planned of the outermost TAP; a TODO or SKIP line is not a failure
+sub tap(Str $out) {
+    my ($plan, $ok, $bad) = 0, 0, 0;
+    for $out.lines {
+        when /^ '1..' (\d+) /    { $plan = +$0 }
+        when .starts-with('ok ') { $ok++ }
+        when /^ 'not ok ' /      { /'#' \s* TODO/ ?? $ok++ !! $bad++ }
+    }
+    %( :$ok, plan => max($plan, $ok + $bad) )
+}
+
+# Raku++'s regression programs check themselves: PASS on the last line, or TAP
+sub self-check(%r --> Str) {
+    return 'failed' if %r<exit> != 0;
+    my %t = tap(%r<out>);
+    (%r<out>.lines.tail // '') eq 'PASS' || (%t<plan> && %t<ok> == %t<plan>) ?? 'pass' !! 'failed'
+}
+
+sub verdict(%s, %r, %ref, Bool $unstable --> Str) {
+    return 'timeout' if %r<late>;
+    return 'crashed' if 128 < %r<exit> < 160;       # a signal; 255 is an ordinary `die`
+    return self-check(%r) if %s<check> eq 'self';
+    if %s<check> eq 'tap' {
+        my %t = tap(%r<out>);
+        return 'failed' unless %t<plan>;
+        return %t<ok> == %t<plan> && %r<exit> == 0 ?? 'pass' !! "partial %t<ok>/%t<plan>";
+    }
+    return 'failed'    if %r<exit> != 0 && %ref<exit> == 0;
+    return 'unchecked' if %ref<late> || %ref<exit> != 0 || $unstable || !answer(%ref<out>).trim;
+    %r<exit> == %ref<exit> ?? alike(answer(%ref<out>), answer(%r<out>)) !! 'failed'
+}
+
+sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$engines = '') {
+    my @engines = read-engines();
+    my %s = read-suite($suite);
+    my $root = %s<root>.IO;
+    die "no $suite at $root: set %s<env>" unless $root.d;
+    my $ref = @engines[0];
+    my @run = $engines ?? @engines.grep({ .<name> eq any($engines.split(',')) }) !! @engines;
+
+    my @files = %s<files>.words.map({ |glob($root, $_) }).grep({ .contains($only) && !(%s<skip>{.IO.basename}:exists) });
+    @files = @files.head($first) if $first;
+    die "no programs match" unless @files;
+
+    mkdir $tmp;
+    LEAVE run('rm', '-rf', $tmp.Str);
+    my $commit = first-line('git', '-C', ~$root, 'rev-parse', '--short', 'HEAD');
+    my $dirty = first-line('git', '-C', ~$root, 'status', '--porcelain', '-uno') ?? '-modified' !! '';
+    if %s<unfudge> { %s<root> = unfudged($root, $tmp.add('suite')).Str; $dirty = '' }
+    mkdir $here.add('results');
+    my $stamp = DateTime.now.utc.Str.substr(0, 19).trans(':' => '-');
+    my $path = $here.add("results/$stamp-$suite.tsv");
+    my $out = $path.open(:w);
+    sub put-line(*@f) { $out.say(@f.join("\t")); $out.flush }
+    put-line "# suite=$suite";
+    put-line "# title=%s<title>";
+    put-line "# check=%s<check>";
+    put-line "# commit=$commit$dirty";
+    put-line "# machine={first-line('uname', '-srm')}";
+    # A version alone does not say which build it was, so the file's hash goes with it.
+    for @run -> %e {
+        my $sha = first-line('shasum', '-a', '256', %e<cmd>[0]).substr(0, 12);
+        put-line "# engine %e<name>={first-line(|%e<cmd>, '--version') || 'no --version'}{$sha ?? " [$sha]" !! ''}";
+    }
+    put-line <program round engine verdict exit wall cpu kib instructions load>;
+
+    # The first start of a binary is several times dearer than the next ones.
+    run-one($_, %s, @files[0]) for @run;
+
+    my $turn = 0;
+    for @files -> $file {
+        # The answer to compare with, and whether it is the same twice.
+        my %ref = %s<check> eq 'output' || %s<agreed> ?? run-one($ref, %s, $file) !! %();
+        # A project's own test counts only where the reference passes it too.
+        if %s<agreed> && verdict(%s, %ref, %ref, False) ne 'pass' {
+            put-line $file, 1, $ref<name>, 'excluded', |%ref<exit wall cpu kib instr>, '';
+            say "$file  excluded: $ref<name> does not pass it";
+            next;
+        }
+        my $unstable = False;
+        if %s<check> eq 'output' && !%ref<late> && %ref<exit> == 0 {
+            $unstable = answer(run-one($ref, %s, $file)<out>) ne answer(%ref<out>);
+        }
+        my %seen;
+        for 1..$rounds -> $round {
+            for @run.rotate($turn++) -> %e {
+                next if (%seen{%e<name>} // '') eq 'timeout';      # once is enough
+                my %r = run-one(%e, %s, $file);
+                my $v = verdict(%s, %r, %ref, $unstable);
+                %seen{%e<name>} = $v;
+                my $load = first-line('uptime').comb(/\d+ <[.,]> \d+/).tail(3)[0] // '';
+                put-line $file, $round, %e<name>, $v, |%r<exit wall cpu kib instr>, $load;
+            }
+        }
+        say "$file  ", @run.map({ "$_<name>: " ~ (%seen{$_<name>} // '-') }).join(', ');
+    }
+    $out.close;
+    say "\n$path";
+}

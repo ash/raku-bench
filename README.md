@@ -1,0 +1,75 @@
+# raku-compare
+
+Runs the same programs on every Raku implementation of a machine, checks what
+they answer, and records how long they took.
+
+## Running
+
+```sh
+cp engines.example.conf engines.conf      # then put in your paths
+raku compare.raku fieldwork --rounds=3    # one suite, on every engine
+raku report.raku                          # the newest results, as Markdown
+```
+
+Any Raku can run the two scripts. They also need `perl`, `git` and
+`/usr/bin/time`, so for now they work on macOS and are meant to work on Linux,
+but not on Windows.
+
+| Option | |
+|---|---|
+| `--rounds=N` | time every program N times (default 1) |
+| `--only=TEXT` | only programs with TEXT in their path |
+| `--first=N` | only the first N programs |
+| `--engines=a,b` | only these engines |
+
+## The suites
+
+Nothing is copied into this repository. A file in `suites/` says where a
+project's checkout is and which programs to take from it. The path is `root`,
+or the environment variable that `env` names.
+
+| Suite | From | Checked by |
+|---|---|---|
+| `fieldwork` | Anton Antonov's [Raku Application Benchmarks](https://github.com/antononcube/Raku-Application-Benchmarks) | output |
+| `rakupp-kernels` | [Raku++](https://github.com/ash/rakupp) `tools/bench` | output |
+| `mutsu-kernels` | [mutsu](https://github.com/tokuhirom/mutsu) `benchmarks` | output |
+| `roast` | [Roast](https://github.com/Raku/roast) | TAP |
+| `rakulaws` | [RakuLaws](https://github.com/ash/RakuLaws) | TAP |
+| `rakupp-tests` | Raku++ `t/regression` | the program itself |
+| `mutsu-tests` | mutsu `t` | TAP |
+
+`fieldwork` needs its modules installed for every engine.
+
+## What makes it fair
+
+- **A time counts only with a right answer.** A program that fails, crashes or
+  prints something else has that in its cell, not a number.
+- **One program at a time**, and the engine that goes first keeps changing.
+- **No test is excused.** Roast marks tests that Rakudo is allowed to fail.
+  Some engines obey the marks and some don't, so they are blanked, in a
+  temporary copy of the checkout. The figures are therefore lower than the
+  ones the projects publish.
+- **Home turf is labelled.** A project's own tests favour that project. They
+  count only where the reference engine passes them too.
+- **No total score.** Each suite is reported by itself.
+
+## Verdicts
+
+| | |
+|---|---|
+| `same`, `close` | the reference's output, or the same but for numbers less than a millionth apart |
+| `pass`, `partial 5/6` | all tests passed, or how many of the planned ones |
+| `differs`, `failed` | another output, or an error |
+| `crashed`, `timeout` | killed by a signal, or by the suite's `limit` in seconds |
+| `unchecked` | the reference prints nothing, fails, or answers differently each time |
+| `excluded` | a project's own test that the reference does not pass |
+
+The reference is the first engine in `engines.conf`.
+
+## Results
+
+Each run writes a new file in `results/`: the engines with their versions and a
+hash of each binary, the suite's commit, then a line for every single run with
+its verdict, wall and CPU seconds, peak memory, instructions retired and the
+machine's load. On a busy machine the instructions are steadier than the
+seconds. Linux's `time` does not report them, so they are 0 there.

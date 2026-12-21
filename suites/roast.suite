@@ -1,0 +1,8 @@
+title  = Roast, unfudged: no engine is excused any test
+source = https://github.com/Raku/roast
+env    = ROAST_ROOT
+root   = $HOME/roast
+files  = S*/*.t integration/*.t 6.*/*/*.t
+check  = tap
+limit  = 120
+unfudge = yes
