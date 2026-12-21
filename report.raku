@@ -30,7 +30,7 @@ sub MAIN(Str $file?) {
     for @names -> $e { say "| $e | {@verdicts.map(-> $v { %tally{$e}{$v} // 0 }).join(' | ')} |" }
 
     return if %h<check> ne 'output';
-    say "\nMedian seconds of the runs; a program that gave no right answer has no time. `?`: the answer could not be checked.\n";
+    say "\nMedian seconds of the runs; a program that gave no right answer has no time. Starting and timing a program adds %h<overhead> s to each. `?`: the answer could not be checked.\n";
     say "| program | {@names.join(' | ')} |";
     say "|---|{'---:|' x @names}";
     for @programs -> $p {

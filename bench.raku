@@ -1,11 +1,14 @@
 # Runs a suite on every engine of engines.conf and records each run.
 #
-#   raku compare.raku SUITE [--rounds=N] [--only=TEXT] [--first=N] [--engines=a,b]
+#   raku bench.raku SUITE [--rounds=N] [--only=TEXT] [--first=N] [--engines=a,b]
 #
 # Any Raku runs this file. The programs run strictly one at a time, and the
 # engine that goes first changes from one program and round to the next.
 # The runs are appended to a new file in results/, one line each, as they
 # finish; `report.raku` makes a table of it.
+
+use lib $*PROGRAM.absolute.IO.parent.add('lib').Str;
+use Timed;
 
 my %*SUB-MAIN-OPTS = :named-anywhere;
 
@@ -64,23 +67,25 @@ sub first-line(*@cmd --> Str) {
 # that excuse an implementation from a test (`#?rakudo todo …`) blanked. Raku++
 # obeys those by default and the others do not, so left alone they would be a
 # head start. The lines stay, so line numbers do too.
-sub unfudged(IO::Path $root, IO::Path $to) {
+sub unfudged(%s, IO::Path $root, IO::Path $to) {
     mkdir $to;
     my $r = run('sh', '-c', 'git -C "$1" archive HEAD | tar -x -C "$2"', 'sh', $root.Str, $to.Str);
     die "could not copy $root" unless $r.exitcode == 0;
-    run('sh', '-c', 'find "$1" -type f -name "*.t" -print0 | xargs -0 perl -pi -e \'s/^(\s*#)\?(?=\w)/$1 /\'', 'sh', $to.Str);
+    for %s<files>.words.map({ |glob($to, $_) }) -> $file {
+        my $f = $to.add($file);
+        my $text = $f.slurp(:enc<latin1>);             # bytes in, the same bytes out
+        next unless $text.contains('#?');
+        $f.spurt($text.subst(/^^ (\h* '#') '?' <?before \w>/, { "$0 " }, :g), :enc<latin1>);
+    }
     $to
 }
 
-my $tmp = $*TMPDIR.add("raku-compare-$*PID");
+my $tmp = $*TMPDIR.add("raku-bench-$*PID");
 
 sub run-one(%e, %s, Str $file --> Hash) {
-    my @cmd = 'perl', $here.add('tools/timed.pl').Str, %s<limit>, $tmp.Str,
-              |%e<cmd>, $file, |%s<args>.words;
-    run(|@cmd, :cwd(%s<root>));
-    my @f = $tmp.add('stats').slurp.words;
-    %( exit => +@f[0], late => +@f[1], wall => @f[2], cpu => @f[3], kib => @f[4], instr => @f[5],
-       out => $tmp.add('out').slurp(:enc<utf8-c8>) )
+    my %r = timed($tmp, %s<root>.IO, +%s<limit>, |%e<cmd>, $file, |%s<args>.words);
+    %r<out> = $tmp.add('out').slurp(:enc<utf8-c8>);
+    %r
 }
 
 # mutsu's benchmarks print how long their timed part took: never an answer
@@ -148,7 +153,7 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     LEAVE run('rm', '-rf', $tmp.Str);
     my $commit = first-line('git', '-C', ~$root, 'rev-parse', '--short', 'HEAD');
     my $dirty = first-line('git', '-C', ~$root, 'status', '--porcelain', '-uno') ?? '-modified' !! '';
-    if %s<unfudge> { %s<root> = unfudged($root, $tmp.add('suite')).Str; $dirty = '' }
+    if %s<unfudge> { %s<root> = unfudged(%s, $root, $tmp.add('suite')).Str; $dirty = '' }
     mkdir $here.add('results');
     my $stamp = DateTime.now.utc.Str.substr(0, 19).trans(':' => '-');
     my $path = $here.add("results/$stamp-$suite.tsv");
@@ -158,6 +163,7 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     put-line "# title=%s<title>";
     put-line "# check=%s<check>";
     put-line "# commit=$commit$dirty";
+    put-line "# overhead={overhead($tmp)}";
     put-line "# machine={first-line('uname', '-srm')}";
     # A version alone does not say which build it was, so the file's hash goes with it.
     for @run -> %e {

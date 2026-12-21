@@ -1,4 +1,4 @@
-# raku-compare
+# raku-bench
 
 Runs the same programs on every Raku implementation of a machine, checks what
 they answer, and records how long they took.
@@ -7,11 +7,11 @@ they answer, and records how long they took.
 
 ```sh
 cp engines.example.conf engines.conf      # then put in your paths
-raku compare.raku fieldwork --rounds=3    # one suite, on every engine
+raku bench.raku fieldwork --rounds=3    # one suite, on every engine
 raku report.raku                          # the newest results, as Markdown
 ```
 
-Any Raku can run the two scripts. They also need `perl`, `git` and
+Any Raku can run the two scripts. They also need `git`, `tar` and
 `/usr/bin/time`, so for now they work on macOS and are meant to work on Linux,
 but not on Windows.
 
@@ -73,3 +73,6 @@ hash of each binary, the suite's commit, then a line for every single run with
 its verdict, wall and CPU seconds, peak memory, instructions retired and the
 machine's load. On a busy machine the instructions are steadier than the
 seconds. Linux's `time` does not report them, so they are 0 there.
+
+The seconds include about a hundredth for starting and timing the program. The
+file records how much it was, as `overhead`.
