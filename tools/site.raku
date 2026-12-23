@@ -4,10 +4,12 @@
 #
 #   raku tools/site.raku [--out=site-build] [--results=DIR]
 #
-# The look and the chart code are those of eye.raku.online (ash/raku-eye).
+# The look and the line charts are those of eye.raku.online (ash/raku-eye); the
+# charts of a single run are lib/Plots.rakumod's.
 
 use lib $*PROGRAM.absolute.IO.parent.parent.add('lib').Str;
 use Results;
+use Plots;
 
 my $here = $*PROGRAM.absolute.IO.parent.parent;
 my $repo = 'https://github.com/ash/raku-bench';
@@ -54,7 +56,7 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
         my $v = $ymin + ($ymax - $ymin) * $g / 4;
         my $y = sprintf('%.1f', py($v));
         @svg.push: qq[<line x1="$padl" y1="$y" x2="{$w - $padr}" y2="$y" stroke="#e3e3de" stroke-width="1"/>];
-        my $label = sprintf('%.4g', $v) ~ $unit;
+        my $label = sprintf($v >= 1000 ?? '%.0f' !! '%.3g', $v) ~ $unit;
         next if $label eq $last-label;
         $last-label = $label;
         @svg.push: qq[<text x="{$padl - 6}" y="{$y + 3.5}" text-anchor="end" font-size="10" fill="#8a8a83">{$label}</text>];
@@ -100,9 +102,10 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
 
 # A colour per engine that is the same on every page and in every chart: the
 # known ones by name, any other by its place among the others
-my %colour = rakudo => '#26261f', rakupp => '#1d5b8c', rakupp-exe => '#6fa8dc',
-             mutsu => '#c2410c', microraku => '#2a6f4e';
-my @spare = '#7c3aed', '#9a7d1f', '#be185d', '#0f766e';
+my %colour = rakudo => '#26261f', rakupp => '#1d62a0', rakupp-exe => '#8b5cd6',
+             mutsu => '#c8500f', microraku => '#1f8a5b';
+my @order = <rakudo rakupp rakupp-exe mutsu microraku>;
+my @spare = '#9a7d1f', '#be185d', '#0f766e';
 sub colour(Str $e) { %colour{$e} //= @spare[(%colour.elems - 5) % @spare] }
 
 sub fmt-x($x) { $x.defined && $x ~~ Real && $x > 0 ?? ($x >= 10 ?? $x.fmt('%.0f') !! $x.fmt('%.2g').subst(/'e'.*/, '')) ~ '×' !! '—' }
@@ -170,6 +173,15 @@ sub notes(%r) {
     %r<notes> ?? '<div class="notes">' ~ %r<notes>.map({ "<p>{esc($_)}</p>" }).join ~ '</div>' !! ''
 }
 
+my $STRIP-SAYS = '<p class="sub">Each mark is a program: how many times faster than Rakudo it ran, by seconds. Left of 1× is slower. The wide bar and the number on the right are the geometric mean.</p>';
+
+# Anton Antonov plots his benchmarks this way, so his suite gets one too
+sub the-radial(%r --> Str) {
+    return '' unless %r<suite> eq 'fieldwork';
+    '<h3>All programs at once</h3><p class="sub">Each spoke is a program, and the distance from the centre is its seconds on a log scale: the smaller the outline, the faster the engine. The shape is the one Anton Antonov draws.</p>'
+    ~ radial(%r, &colour)
+}
+
 sub the-run(%r --> Str) {
     my @names = %r<engines>.list;
     my %t = tally(%r);
@@ -191,6 +203,13 @@ sub the-run(%r --> Str) {
             }).join ~ '</tr>'
         }).join("\n");
         $programs = qq:to/END/;
+        {the-radial(%r)}
+        <h2>Speed, program by program</h2>
+        $STRIP-SAYS
+        {strip(%r, &colour)}
+        <h2>Seconds, program by program</h2>
+        <p class="sub">The scale is logarithmic. Point at a row for its numbers.</p>
+        {dots(%r, &colour)}
         <h2>Each program</h2>
         <p class="sub">Median seconds of the runs. A program that gave no right answer has no time. <code>?</code>: the answer could not be checked, because the reference prints nothing or something different each time. Point at a time for instructions and memory.{%r<engines>.first({ builds(%r, $_) }) ?? ' <code>b</code>: the compiler bundled its interpreter into the binary, because it cannot compile that program yet.' !! ''}{%r<overhead> ?? " Starting and timing a program adds %r<overhead> s to each." !! ''}</p>
         <div class="scroll"><table><thead><tr><th>program</th>{@names.map({ qq[<th class="num">{esc($_)}</th>] }).join}</tr></thead><tbody>
@@ -215,6 +234,11 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     my $o = $out.IO;
     mkdir $o;
     my @runs = $results.IO.dir.grep(*.d).sort.map({ |.dir.grep(*.ends-with('.tsv')).sort }).map({ read-run($_) });
+    # the reference first, then every engine in the same order on every page
+    for @runs -> %r {
+        my @e = %r<engines>.list;
+        %r<engines> = [ @e[0], |@e.skip(1).sort({ @order.first($_, :k) // 99, $_ }) ];
+    }
 
     for @runs -> %r {
         my $f = $o.add(run-page(%r));
@@ -244,7 +268,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
                 my @series = %last<engines>.skip(1).map(-> $e {
                     %( name => $e, color => colour($e), values => @history.map({ speedup($_, $e, 'instr')[0] }).list )
                 }).grep(*<values>.grep(*.defined));
-                $chart = '<p class="sub">Speed by instructions, run by run, Rakudo = 1</p>' ~ chart(@dates, @series, :unit('×'));
+                $chart = '<h3>Run by run</h3><p class="sub">Speed by instructions, Rakudo = 1</p>' ~ chart(@dates, @series, :unit('×'));
             }
             @parts.push: qq:to/END/;
             <h3><a href="{run-page(%last)}">{esc(%last<title>)}</a></h3>
@@ -252,6 +276,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             {notes(%last)}
             {%last<engines>.map(-> $e { my $b = build-line(%last, $e); $b ?? qq[<p class="sub">{esc($e)} built the programs first: $b. The time is the binary's.</p>] !! '' }).join}
             <div class="scroll"><table><thead>{$head}</thead><tbody>{$rows}</tbody></table></div>
+            {$speed ?? '<h3>Program by program</h3>' ~ $STRIP-SAYS ~ strip(%last, &colour) ~ the-radial(%last) !! ''}
             $chart
             END
         }

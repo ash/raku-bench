@@ -83,3 +83,13 @@ td.dim { color: #8a8a83 }
 .notes p { margin: 3px 0 }
 .engines { font-size: 13px; color: #45453d; margin: 8px 0 }
 .engines code { font-size: 12px }
+
+/* the charts of one run: wide enough to read, so a phone scrolls them */
+h3 { font-size: 16px; margin: 26px 0 4px }
+.plot svg[role=img] { display: block; width: 100%; min-width: 600px }
+.plot .legend { margin: 2px 4px 8px }
+.plot .key { display: inline-flex; align-items: center; gap: 4px }
+.plot .key.off .shape { opacity: 0.25 }
+.spot { fill: transparent }
+.spot.on { fill: #26261f; fill-opacity: 0.05 }
+.pt.on * { stroke: #26261f; stroke-width: 2 }

@@ -93,6 +93,11 @@ Raku++ in `.github/workflows/site.yml`). To see it before pushing:
 ```sh
 raku tools/site.raku --out=site-build     # then open site-build/index.html
 ```
+
+Each run is drawn (`lib/Plots.rakumod`): how many times faster than Rakudo each
+program ran, one row per engine; the seconds, one row per program; and for
+fieldwork the radial chart Anton Antonov draws. A suite with two runs or more
+also gets its history.
  Commit full
 runs, not trials. A line `# note=…` near the top of a file says something
 worth knowing about the run, and the report prints it.
