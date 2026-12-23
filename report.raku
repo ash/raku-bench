@@ -1,13 +1,64 @@
 # Prints a results file as Markdown: raku report.raku [results/MACHINE/FILE.tsv]
 # Without a name, the newest one of any machine.
+#
+#   raku report.raku FILE.tsv --since=OLD.tsv      what changed between two runs
+#   raku report.raku FILE.tsv --since=previous     the same suite's run before it
 
 use lib $*PROGRAM.absolute.IO.parent.add('lib').Str;
 use Results;
 
-sub MAIN(Str $file?) {
+my %*SUB-MAIN-OPTS = :named-anywhere;
+
+sub since(%old, %new) {
+    say "## %new<title>: what changed\n";
+    say "| | before | after |\n|---|---|---|";
+    say "| run | {%old<file>.basename} | {%new<file>.basename} |";
+    for <machine system hardware commit bench> -> $k {
+        my ($a, $b) = (%old{$k}, %new{$k}).map({ $_ // 'not recorded' });
+        say "| $k | $a | {$a eq $b ne 'not recorded' ?? 'the same' !! $b} |";
+    }
+    for %new<engines>.list -> $e {
+        my ($a, $b) = (%old<about>{$e}, %new<about>{$e}).map({ $_ // 'not run' });
+        say "| $e | $a | {$a eq $b ?? 'the same' !! $b} |";
+    }
+    my @both = shared(%old, %new);
+    my @gone = %old<programs>.grep({ $_ eq none(%new<programs>.list) });
+    my @added = %new<programs>.grep({ $_ eq none(%old<programs>.list) });
+    my @edited = %new<programs>.grep({ $_ eq any(%old<programs>.list) && $_ eq none(@both) });
+    say "\n{+@both} programs are in both runs.";
+    say "Gone: {@gone.join(', ')}." if @gone;
+    say "New: {@added.join(', ')}." if @added;
+    say "Changed, so left out: {@edited.join(', ')}." if @edited;
+    if %new<check> ne 'output' {
+        my ($a, $b) = tally(%old), tally(%new);
+        say "\n| engine | passed before | after |\n|---|---:|---:|";
+        say "| $_ | {$a{$_}<pass> // 0} | {$b{$_}<pass> // 0} |" for %new<engines>.grep({ %old<about>{$_}:exists });
+    }
+    my @changes = changes(%old, %new);
+    if %new<check> eq 'output' {
+        say "\nThe geometric mean of after over before, for the programs answered in both. An engine whose build is the same shows how far the figures move by themselves.\n";
+        say "| engine | build | instructions | seconds | programs |\n|---|---|---:|---:|---:|";
+        say "| {.<engine>} | {.<same-build> ?? 'the same' !! 'another'} | {change(.<instr>)} | {change(.<wall>)} | {.<n>} |" for @changes;
+    }
+    for @changes -> %c {
+        next unless %c<moved> || %c<verdicts>;
+        say "\n### %c<engine>\n";
+        say "- {.[0]}: {change(.[1])}" for %c<moved>.list;
+        say "- {.[0]}: was {.[1]}, now {.[2]}" for %c<verdicts>.list;
+    }
+}
+
+sub MAIN(Str $file?, Str :$since) {
     my $f = $file ?? $file.IO !! $*PROGRAM.absolute.IO.parent.add('results').dir.grep(*.d)
         .map({ |.dir.grep(*.ends-with('.tsv')) }).sort(*.basename).tail;
     my %r = read-run($f);
+    if $since {
+        my $old = $since ne 'previous' ?? $since.IO
+            !! $f.absolute.IO.parent.dir.grep({ .ends-with("-%r<suite>.tsv") && .basename lt $f.basename })
+                 .sort(*.basename).grep({ read-run($_)<full> }).tail;
+        die "no earlier run of %r<suite> beside $f" without $old;
+        return since(read-run($old), %r);
+    }
     my @names = %r<engines>.list;
 
     say "## %r<title>\n";

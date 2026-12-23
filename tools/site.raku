@@ -64,7 +64,7 @@ sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :
     my $step = ($n / 7).ceiling max 1;
     for ^$n -> $i {
         next unless $i %% $step || $i == $n - 1;
-        @svg.push: qq[<text x="{sprintf('%.1f', px($i))}" y="{$h - 6}" text-anchor="middle" font-size="9" fill="#8a8a83">{@dates[$i].substr(2)}</text>];
+        @svg.push: qq[<text x="{sprintf('%.1f', px($i))}" y="{$h - 6}" text-anchor="{$n > 1 && $i == $n - 1 ?? 'end' !! 'middle'}" font-size="9" fill="#8a8a83">{@dates[$i].substr(2)}</text>];
     }
     # A <title> belongs to its own element: as a bare child of <svg> it became
     # the tooltip for the entire chart instead of the marker it described.
@@ -182,7 +182,44 @@ sub the-radial(%r --> Str) {
     ~ radial(%r, &colour)
 }
 
-sub the-run(%r --> Str) {
+# What moved since the run of this suite before it
+sub since-section(%old, %new --> Str) {
+    my @c = changes(%old, %new);
+    return '' unless @c;
+    my $speed = %new<check> eq 'output';
+    my $left-out = (%old<programs>.list, |%new<programs>.list).flat.unique.elems - shared(%old, %new);
+    my $rows = @c.map({
+        my @moved = .<moved>.head(6).map({ "{esc(short(.[0]))} {change(.[1])}" });
+        @moved.push: "and {.<moved> - 6} more" if .<moved> > 6;
+        @moved.append: .<verdicts>.head(6).map({ "{esc(short(.[0]))}: {esc(.[1])} → {esc(.[2])}" });
+        @moved.push: "and {.<verdicts> - 6} more verdicts" if .<verdicts> > 6;
+        qq[<tr><td>{esc(.<engine>)}</td><td>{.<same-build> ?? 'the same' !! 'another'}</td>]
+        ~ ($speed ?? qq[<td class="num">{change(.<instr>)}</td><td class="num">{change(.<wall>)}</td><td class="num">{.<n>}</td>] !! '')
+        ~ qq[<td>{@moved.join(', ') || '—'}</td></tr>]
+    }).join;
+    qq:to/END/;
+    <h2>Since the run before</h2>
+    <p class="sub">Against <a href="../../{run-page(%old)}">{when-of(%old)}</a>, on the programs that are the same in both{$left-out ?? " ($left-out left out: new, gone or edited)" !! ''}.{$speed ?? ' Less is faster. Where the build is the same, the change shows how far the figures move by themselves. The last column has the programs that moved by more than 5% in instructions.' !! ''}</p>
+    <div class="scroll"><table><thead><tr><th>engine</th><th>build</th>{$speed ?? '<th class="num">instructions</th><th class="num">seconds</th><th class="num">programs</th>' !! ''}<th>what moved</th></tr></thead><tbody>{$rows}</tbody></table></div>
+    END
+}
+
+sub when-of(%r --> Str) { "{%r<date>} {%r<stamp>.substr(11, 5).subst('-', ':')}" }
+
+# Every run of a suite on a machine, the newest first, each with its page
+sub all-runs(@history, @engines, &speed-of --> Str) {
+    my $speed = @history.tail<check> eq 'output';
+    my $rows = @history.reverse.map(-> %r {
+        qq[<tr><td><a href="{run-page(%r)}">{when-of(%r)}</a></td>] ~ @engines.map(-> $e {
+            my $v = !(%r<about>{$e}:exists) ?? '—' !! $speed ?? x2(speed-of(%r, $e)) !! (tally(%r){$e}<pass> // 0);
+            qq[<td class="num">{$v}</td>]
+        }).join ~ '</tr>'
+    }).join;
+    my $head = @engines.map({ qq[<th class="num">{esc($_)}</th>] }).join;
+    qq[<details><summary>All {+@history} runs</summary><p class="sub">{$speed ?? 'Speed by instructions, as in the chart.' !! 'Programs passed.'} Times are UTC.</p><div class="scroll"><table><thead><tr><th>run</th>{$head}</tr></thead><tbody>{$rows}</tbody></table></div></details>]
+}
+
+sub the-run(%r, %before? --> Str) {
     my @names = %r<engines>.list;
     my %t = tally(%r);
     my @verdicts = @VERDICTS.grep({ my $v = $_; @names.first({ %t{$_}{$v} }) });
@@ -221,9 +258,10 @@ sub the-run(%r --> Str) {
     my $load = %r<load-min>.defined ?? ", load {%r<load-min>} to {%r<load-max>}" !! '';
     page("{%r<title>} — {%r<date>}", qq:to/END/, :base('../../'));
     <h1>{esc(%r<title>)}</h1>
-    <p class="sub">{%r<date>} on <b>{esc(%r<machine>)}</b> ({esc(%r<system> // '')}{$load}). Programs at commit <code>{esc(%r<commit>)}</code>. <a href="$repo/blob/main/results/{%r<machine>}/{%r<file>.basename}">The raw file</a>.</p>
+    <p class="sub">{%r<date>} on <b>{esc(%r<machine>)}</b> ({esc((%r<hardware>, %r<system>).grep(*.defined).join('; '))}{$load}). Programs at commit <code>{esc(%r<commit>)}</code>. <a href="$repo/blob/main/results/{%r<machine>}/{%r<file>.basename}">The raw file</a>.</p>
     {notes(%r)}
     {engines-list(%r)}
+    {%before ?? since-section(%before, %r) !! ''}
     <h2>Verdicts</h2>
     $tally
     $programs
@@ -234,6 +272,8 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     my $o = $out.IO;
     mkdir $o;
     my @runs = $results.IO.dir.grep(*.d).sort.map({ |.dir.grep(*.ends-with('.tsv')).sort }).map({ read-run($_) });
+    note "site: left out, not a full run: {.<file>.basename}" for @runs.grep({ !.<full> });
+    @runs .= grep(*<full>);
     # the reference first, then every engine in the same order on every page
     for @runs -> %r {
         my @e = %r<engines>.list;
@@ -243,7 +283,8 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     for @runs -> %r {
         my $f = $o.add(run-page(%r));
         mkdir $f.parent;
-        $f.spurt(the-run(%r));
+        my $before = @runs.grep({ .<machine> eq %r<machine> && .<suite> eq %r<suite> && .<stamp> lt %r<stamp> }).tail;
+        $f.spurt($before ?? the-run(%r, $before) !! the-run(%r));
     }
 
     my @sections;
@@ -263,12 +304,27 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
                 ~ ($speed ?? @c[1..6].map({ qq[<td class="num">{$_}</td>] }).join !! qq[<td class="num">{@c[1]}</td>]) ~ '</tr>'
             }).join;
             my $chart = '';
-            if $speed && @history > 1 {
-                my @dates = @history.map(*<date>);
-                my @series = %last<engines>.skip(1).map(-> $e {
-                    %( name => $e, color => colour($e), values => @history.map({ speedup($_, $e, 'instr')[0] }).list )
-                }).grep(*<values>.grep(*.defined));
-                $chart = '<h3>Run by run</h3><p class="sub">Speed by instructions, Rakudo = 1</p>' ~ chart(@dates, @series, :unit('×'));
+            if @history > 1 {
+                # An older run counts with the programs that are still the same
+                # today, so a suite that changes does not bend the line
+                my &speed-of = -> %r, $e { speedup(%r, $e, 'instr', :programs(shared(%last, %r)))[0] };
+                my @engines = %last<engines>.list;
+                if $speed {
+                    my @dates = @history.map(*<date>);
+                    my @series = @engines.skip(1).map(-> $e {
+                        %( name => $e, color => colour($e), values => @history.map({ speed-of($_, $e) }).list )
+                    }).grep(*<values>.grep(*.defined));
+                    # every line is against the reference, so a new one moves them all
+                    my @marks = (1 ..^ @history).map(-> $i {
+                        my ($a, $b) = @history[$i - 1], @history[$i];
+                        my @what = ("another build of {@engines[0]}" if build-id($a, @engines[0]) ne build-id($b, @engines[0])),
+                                   ("another system" if $a<system> ne $b<system>);
+                        @what ?? %( i => $i, text => @what.join(', ') ) !! Empty
+                    });
+                    $chart = '<h3>Run by run</h3><p class="sub">Speed by instructions, Rakudo = 1, on the programs that have not changed since. A dashed line marks another build of Rakudo or another system.</p>'
+                           ~ chart(@dates, @series, :@marks, :unit('×'));
+                }
+                $chart ~= all-runs(@history, @engines, &speed-of);
             }
             @parts.push: qq:to/END/;
             <h3><a href="{run-page(%last)}">{esc(%last<title>)}</a></h3>

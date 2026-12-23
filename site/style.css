@@ -93,3 +93,5 @@ h3 { font-size: 16px; margin: 26px 0 4px }
 .spot { fill: transparent }
 .spot.on { fill: #26261f; fill-opacity: 0.05 }
 .pt.on * { stroke: #26261f; stroke-width: 2 }
+details { margin: 10px 0 18px }
+summary { cursor: pointer; color: #1d5b8c }

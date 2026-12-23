@@ -96,15 +96,45 @@ raku tools/site.raku --out=site-build     # then open site-build/index.html
 
 Each run is drawn (`lib/Plots.rakumod`): how many times faster than Rakudo each
 program ran, one row per engine; the seconds, one row per program; and for
-fieldwork the radial chart Anton Antonov draws. A suite with two runs or more
-also gets its history.
- Commit full
-runs, not trials. A line `# note=…` near the top of a file says something
-worth knowing about the run, and the report prints it.
+fieldwork the radial chart Anton Antonov draws.
+
+### Keeping the history
+
+Every full run is kept for good, one file each, and nothing is averaged away:
+later questions can go back to the single timings.
+
+- Commit every full run, and never edit or delete one. If something about a run
+  is worth knowing, add a line `# note=…` near the top; the report and the site
+  print it.
+- `bench.raku` never writes over a file. A run with `--only`, `--first` or
+  `--engines` says `# partial=…`, and one that was cut short has no
+  `# finished=…`; the site leaves both out.
+- A suite's programs change. Each file has the hash of every program, and runs
+  are compared on the programs that are the same in both.
+- `# format=` is the version of the file format. `lib/Results.rakumod` must go
+  on reading every older one: the site is built from all the files, and stops at
+  one it cannot read.
+
+To see what changed between two runs, on one machine or two:
+
+```sh
+raku report.raku results/mac-m4/NEW.tsv --since=previous
+raku report.raku results/mac-m4/NEW.tsv --since=results/mac-m4/OLD.tsv
+```
+
+Compare the instructions first. With the same builds, two runs a few hours
+apart on a busy machine differed by at most 0.3% in instructions over a kernel
+suite, and by up to 27% in seconds. Fieldwork differed by up to 2%, and some of
+its programs by far more, because they work on random data. So an engine whose
+build is the same is the measure of how much of a change to believe.
+The site has the same comparison on each run's page, all the runs of a suite
+under its chart, and the chart itself.
 
 Each run writes a new file in `results/MACHINE/`, where MACHINE is the name in
-`engines.conf`, such as `mac-m4` or `linux-ryzen7`. The file has the engines with their versions and a
-hash of each binary, the suite's commit, then a line for every single run with
+`engines.conf`, such as `mac-m4` or `linux-ryzen7`. The file has the machine's hardware and
+system, this repository's commit, the suite's commit, and the engines with
+their versions, a hash of each binary and the commit its checkout was at (which
+can be later than what the binary was built from), then a line for every single run with
 its verdict, wall and CPU seconds, peak memory, instructions retired and the
 machine's load. On a busy machine the instructions are steadier than the
 seconds. Linux's `time` does not report them, so they are 0 there.

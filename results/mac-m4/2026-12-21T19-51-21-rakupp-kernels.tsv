@@ -4,6 +4,7 @@
 # commit=afba0596
 # machine=mac-m4
 # system=Darwin 25.6.0 arm64
+# hardware=Apple M4, 10 cores, 16 GB
 # note=The machine was busy with other work (load 5 to 15): read the instructions rather than the seconds.
 # note=Timed with tools/timed.pl, before it was replaced by lib/Timed.rakumod.
 # note=Raku++ was built from 49793f99; its version still says 318994dc-modified.
@@ -12,6 +13,32 @@
 # engine rakupp=Raku++ 5.12.0-171-g318994dc-modified (2026-12-21) arm64-darwin [03016d02d07f]
 # engine mutsu=mutsu 1.0.0 [4d2fa3a52199]
 # engine microraku=no --version [b74fe646b94e]
+# program tools/bench/append-shapes.raku=bf248fdf14fa
+# program tools/bench/arrayops.raku=c5471a093a8c
+# program tools/bench/arraypush.raku=b21a5c9f1e02
+# program tools/bench/bigint.raku=f9614af4b5f9
+# program tools/bench/fib.raku=9f1c9aa62fc7
+# program tools/bench/grammar-actions.raku=dc600b46970e
+# program tools/bench/grammar-lines.raku=a50e86f570f9
+# program tools/bench/grammar-raw.raku=8e4ca48064e6
+# program tools/bench/hash.raku=6f0c763e9b4c
+# program tools/bench/hashfill.raku=b607adb69114
+# program tools/bench/intcat.raku=6a7a7c4b49d6
+# program tools/bench/loopsum.raku=64c18faf6cd8
+# program tools/bench/mainwhen.raku=3391605175a3
+# program tools/bench/multiwhere-steady.raku=c59596e1115d
+# program tools/bench/multiwhere.raku=42dcc3401a92
+# program tools/bench/objects-steady.raku=24be8a9feb70
+# program tools/bench/objects.raku=1975554dc0a6
+# program tools/bench/parmap.raku=bb7c8f7a4298
+# program tools/bench/rats.raku=68bb235d96fc
+# program tools/bench/regex.raku=3c12470c8761
+# program tools/bench/sortby.raku=731101d4cbe7
+# program tools/bench/sortnums.raku=29c63a98072c
+# program tools/bench/startup.raku=3d242ef02b76
+# program tools/bench/strcat.raku=511d4299ada8
+# program tools/bench/streq.raku=da89c86f8808
+# program tools/bench/textsplit.raku=a663ecd2ac91
 program	round	engine	verdict	exit	wall	cpu	kib	instructions	load
 tools/bench/append-shapes.raku	1	rakudo	unchecked	0	1.2576	1.52	455360	11453656463	5.42
 tools/bench/append-shapes.raku	1	rakupp	unchecked	0	0.4575	0.44	20064	5966648523	5.42

@@ -5,6 +5,7 @@
 # overhead=0.0114
 # machine=mac-m4
 # system=Darwin 25.6.0 arm64
+# hardware=Apple M4, 10 cores, 16 GB
 # note=The machine was busy with other work (load 6 to 27): read the instructions rather than the seconds.
 # note=Raku++ and its --exe were a copy of the build from 49793f99; its version still says 318994dc-modified.
 # engine rakudo=Welcome to Rakudo™ v2026.11. [ee816d12f494]
@@ -12,6 +13,20 @@
 # engine mutsu=mutsu 1.0.0 [4d2fa3a52199]
 # engine microraku=no --version [b74fe646b94e]
 # engine rakupp-exe=Raku++ 5.12.0-171-g318994dc-modified (2026-12-21) arm64-darwin, compiling with --exe [03016d02d07f]
+# program Raku/association-rules/Frequent-sets.raku=1596a90bb649
+# program Raku/clustering/Find-clusters.raku=b2e3a2d472ec
+# program Raku/data-ingestion/File-imports.raku=b4540b54e7aa
+# program Raku/graphs/Grid-graph-shortest-path.raku=dc82a96ba6dd
+# program Raku/number-theory/Brute-force-expressions-search.raku=9494759e7a31
+# program Raku/numeric-word-forms/Armenian-number-parsing.raku=f2a6f12cb390
+# program Raku/numerical-integration/1D-integrals.raku=41c97cb86ec4
+# program Raku/numerical-integration/nD-integrals.raku=01a70fefe52f
+# program Raku/parsers/Geographic-names.raku=f8e9e28eb856
+# program Raku/prefix-trees/Trie-creation-native.raku=c209e8cb5ea2
+# program Raku/prefix-trees/Trie-creation.raku=ca9e01adbb6b
+# program Raku/quantile-regression/Quantile-regression-fittings.raku=454b015a0576
+# program Raku/recommender-systems/Classification.raku=7fa10124c849
+# program Raku/stoichiometry/Balance-chemical-equations.raku=c43831a4d3db
 program	round	engine	verdict	exit	wall	cpu	kib	instructions	load
 Raku/association-rules/Frequent-sets.raku	0	rakupp-exe	bundled	0	54.4115	52.49	1074096	7318590043	
 Raku/association-rules/Frequent-sets.raku	1	rakudo	unchecked	0	3.7834	3.94	243728	20136291676	10.11

@@ -78,6 +78,26 @@ sub first-line(*@cmd --> Str) {
     ($o.lines.grep(*.trim)[0] // '').trim
 }
 
+# What the machine is made of, for a reader who no longer has it
+sub hardware(--> Str) {
+    my $mac = $*KERNEL.name eq 'darwin';
+    my $cpu = $mac ?? first-line('sysctl', '-n', 'machdep.cpu.brand_string')
+                   !! first-line('sh', '-c', 'sed -n "s/^model name[^:]*: //p" /proc/cpuinfo');
+    my $cores = $mac ?? first-line('sysctl', '-n', 'hw.ncpu') !! first-line('nproc');
+    my $bytes = $mac ?? first-line('sysctl', '-n', 'hw.memsize')
+                     !! first-line('sh', '-c', 'awk "/^MemTotal/ { printf \"%d\", \$2 * 1024 }" /proc/meminfo');
+    ($cpu || 'unknown processor', "$cores cores", $bytes ~~ /^\d+$/ ?? "{($bytes / 2 ** 30).round} GB" !! 'unknown memory').join(', ')
+}
+
+# The commit of the checkout a file is in, if it is in one. An engine's version
+# may be the same for years (`mutsu 1.0.0`), and then this says more. It is where
+# the checkout is now, which can be later than what the binary was built from.
+sub checkout(Str $path --> Str) {
+    my $dir = $path.IO.parent.Str;
+    my $c = first-line('git', '-C', $dir, 'rev-parse', '--short', 'HEAD');
+    $c && first-line('git', '-C', $dir, 'status', '--porcelain', '-uno') ?? "{$c}-modified" !! $c
+}
+
 # The committed files of a checkout, in a directory of our own, with the comments
 # that excuse an implementation from a test (`#?rakudo todo …`) blanked. Raku++
 # obeys those by default and the others do not, so left alone they would be a
@@ -196,8 +216,9 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     mkdir $dir;
     my $stamp = DateTime.now.utc.Str.substr(0, 19).trans(':' => '-');
     my $path = $dir.add("$stamp-$suite.tsv");
-    my $out = $path.open(:w);
+    my $out = $path.open(:x);                       # a run never writes over another
     sub put-line(*@f) { $out.say(@f.join("\t")); $out.flush }
+    put-line "# format=2";
     put-line "# suite=$suite";
     put-line "# title=%s<title>";
     put-line "# check=%s<check>";
@@ -205,12 +226,23 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
     put-line "# overhead={overhead($tmp)}";
     put-line "# machine=$machine";
     put-line "# system={first-line('uname', '-srm')}";
+    put-line "# hardware={hardware()}";
+    put-line "# bench={checkout($here.add('bench.raku').Str)}";
+    put-line "# rounds=$rounds";
+    # A run of some of the programs or engines is a trial, and no part of the history
+    my @partial = ("--only=$only" if $only), ("--first=$first" if $first), ("--engines=$engines" if $engines);
+    put-line "# partial={@partial.join(' ')}" if @partial;
     # A version alone does not say which build it was, so the file's hash goes with it.
     for @run -> %e {
         my $bin = (%e<cmd> // %e<compile>)[0];
         my $sha = first-line('shasum', '-a', '256', $bin).substr(0, 12);
         my $how = %e<compile> ?? ', compiling with ' ~ %e<compile>.skip.grep({ .starts-with('-') && $_ ne '-o' }).join(' ') !! '';
-        put-line "# engine %e<name>={first-line($bin, '--version') || 'no --version'}{$how}{$sha ?? " [$sha]" !! ''}";
+        my $at = checkout($bin);
+        put-line "# engine %e<name>={first-line($bin, '--version') || 'no --version'}{$at ?? ", checkout at $at" !! ''}{$how}{$sha ?? " [$sha]" !! ''}";
+    }
+    # A program that changes starts a new history, so each one's hash is kept
+    if %s<check> eq 'output' {
+        put-line "# program $_={first-line('shasum', '-a', '256', %s<root>.IO.add($_).Str).substr(0, 12)}" for @files;
     }
     put-line <program round engine verdict exit wall cpu kib instructions load>;
 
@@ -250,6 +282,7 @@ sub MAIN(Str $suite, Int :$rounds = 1, Str :$only = '', Int :$first = 0, Str :$e
         for @run.grep(*.<compile>) { .IO.unlink with .<bin>{$file}:delete }
         say "$file  ", @run.map({ "$_<name>: " ~ (%seen{$_<name>} // '-') }).join(', ');
     }
+    put-line "# finished={DateTime.now.utc.Str.substr(0, 19)}Z";
     $out.close;
     say "\n$path";
 }

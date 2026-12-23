@@ -15,19 +15,28 @@ sub median(@v) is export {
 
 #| One results file: its header, its engines, and per program and engine the
 #| last verdict and the medians of wall seconds, instructions and peak KiB.
+#| Old files must stay readable: a file that cannot be read stops the site. The
+#| first format had no `format`, `hardware`, `program` or `finished` lines.
 sub read-run(IO::Path $f --> Hash) is export {
     my @lines = $f.lines;
     my %h;
     my @notes;
     my @engines;
     my %about;
+    my %source;
     for @lines.grep(*.starts-with('# ')) -> $l {
         my ($k, $v) = $l.substr(2).split('=', 2);
         if $k eq 'note' { @notes.push: $v }
         elsif $k.starts-with('engine ') { @engines.push: $k.substr(7); %about{$k.substr(7)} = $v }
+        elsif $k.starts-with('program ') { %source{$k.substr(8)} = $v }
         else { %h{$k} = $v }
     }
+    die "$f is in format %h<format>, which this version cannot read" if (%h<format> // 1) > 2;
+    die "$f has no $_" for <suite title check commit machine>.grep({ !%h{$_} });
     my @rows = @lines.grep({ !.starts-with('#') }).skip(1).map({ [ .split("\t") ] });
+    with @rows.first({ .elems != 10 || .[3].words[0] eq none(|@VERDICTS, 'native', 'bundled', 'compiled') }) {
+        die "$f: cannot read the line {.join(' ')}";
+    }
     my @programs = @rows.map(*[0]).unique;
     # Round 0 is the build of an engine that compiles each program first.
     my %runs;
@@ -53,7 +62,9 @@ sub read-run(IO::Path $f --> Hash) is export {
     }
     my @load = @rows.map(*[9]).grep(*.chars).map(*.subst(',', '.').Num);
     my $stamp = $f.basename.substr(0, 19);
-    %( |%h, :@notes, :@engines, :%about, :@programs, :%cell, file => $f,
+    # the newer files say when they are whole; the first ones all are
+    my $full = !%h<partial> && (!%h<format> || %h<finished>);
+    %( |%h, :@notes, :@engines, :%about, :%source, :$full, :@programs, :%cell, file => $f,
        date => $stamp.substr(0, 10), stamp => $stamp,
        load-min => (@load ?? @load.min !! Num), load-max => (@load ?? @load.max !! Num) )
 }
@@ -72,16 +83,70 @@ sub tally(%run --> Hash) is export {
 #| How many times faster than the reference engine, as a geometric mean over the
 #| programs both answered: `wall` or `instr`. Returns the ratio and how many
 #| programs it rests on; the reference itself is 1.
-sub speedup(%run, Str $engine, Str $by = 'wall' --> List) is export {
+sub speedup(%run, Str $engine, Str $by = 'wall', :@programs = %run<programs>.list --> List) is export {
     my $ref = %run<engines>[0];
     my @r;
-    for %run<programs>.list -> $p {
+    for @programs -> $p {
         my $a = %run<cell>{$p}{$ref} // next;
         my $b = %run<cell>{$p}{$engine} // next;
         next unless answered($a<verdict>) && answered($b<verdict>) && $a{$by} > 0 && $b{$by} > 0;
         @r.push: log($a{$by} / $b{$by});
     }
     @r ?? (exp(@r.sum / @r), +@r) !! (Num, 0)
+}
+
+#| The programs two runs share. One whose source changed in between is another
+#| program; where a run did not keep the sources' hashes, they count as the same.
+sub shared(%old, %new --> List) is export {
+    my $in = %old<programs>.Set;
+    %new<programs>.grep(-> $p {
+        $in{$p} && (!%old<source>{$p} || !%new<source>{$p} || %old<source>{$p} eq %new<source>{$p})
+    }).list
+}
+
+#| The hash at the end of an engine's line: which build it was
+sub build-id(%run, Str $engine --> Str) is export {
+    (%run<about>{$engine} // '') ~~ / '[' (<[0..9 a..f]>+) ']' $ / ?? ~$0 !! ''
+}
+
+#| What became of each engine between two runs: over the programs both answered
+#| in both, new over old for `instr` and `wall` as geometric means (below 1 is
+#| faster), the programs that moved, and the verdicts that changed.
+sub changes(%old, %new, :$threshold = 0.05 --> List) is export {
+    my @both = shared(%old, %new);
+    %new<engines>.grep({ %old<about>{$_}:exists }).map(-> $e {
+        my (%logs, @moved, @verdicts);
+        for @both -> $p {
+            my $a = %old<cell>{$p}{$e} // next;
+            my $b = %new<cell>{$p}{$e} // next;
+            if answered($a<verdict>) && answered($b<verdict>) {
+                for <instr wall> -> $by {
+                    %logs{$by}.push(log($b{$by} / $a{$by})) if $a{$by} > 0 && $b{$by} > 0;
+                }
+                # Linux's `time` counts no instructions
+                my $by = $a<instr> > 0 && $b<instr> > 0 ?? 'instr' !! 'wall';
+                if $a{$by} > 0 && $b{$by} > 0 {
+                    my $x = $b{$by} / $a{$by};
+                    @moved.push: [ $p, $x ] if $x.log.abs > (1 + $threshold).log;
+                }
+            }
+            elsif $a<verdict> ne $b<verdict> { @verdicts.push: [ $p, $a<verdict>, $b<verdict> ] }
+        }
+        my sub mean($by) { my @l = (%logs{$by} // ()).list; @l ?? exp(@l.sum / @l) !! Num }
+        my $id = build-id(%new, $e);
+        %( engine => $e, n => (%logs<wall> // ()).elems, instr => mean('instr'), wall => mean('wall'),
+           same-build => ?($id && $id eq build-id(%old, $e)),
+           moved => @moved.sort({ -.[1].log.abs, .[0] }).list, verdicts => @verdicts.list )
+    }).list
+}
+
+#| A new/old ratio in words: +3.1%, -12%, 5.2× more, 3.0× less
+sub change($x --> Str) is export {
+    return '—' without $x;
+    return $x.fmt('%.1f') ~ '× more' if $x >= 2;
+    return (1 / $x).fmt('%.1f') ~ '× less' if $x <= 0.5;
+    my $p = ($x - 1) * 100;
+    $p.abs < 0.05 ?? '0%' !! $p.fmt('%+.1f') ~ '%'
 }
 
 #| For an engine that compiles each program first: how many builds came out
