@@ -130,12 +130,13 @@ my $PROGRESS-SAYS = 'How many times faster each engine is than in its own first 
 
 # What a history's charts are drawn from
 sub history-of(@history, @engines, &value --> Hash) {
-    %( runs => @history, values => %( @engines.map(-> $e { $e => value($e).list }) ), marks => marks-of(@history, @engines[0]) )
+    %( runs => @history, values => %( @engines.map(-> $e { $e => value($e).list }) ), marks => marks-of(@history) )
 }
 
 # Where something other than the engines being compared changed: every "times
 # Rakudo" moves with a new Rakudo, and everything with a new system
-sub marks-of(@history, Str $ref --> Hash) {
+sub marks-of(@history --> Hash) {
+    my $ref = @history.tail<engines>[0];
     my %m;
     for 1 ..^ @history -> $i {
         my ($a, $b) = @history[$i - 1], @history[$i];
@@ -178,7 +179,7 @@ sub the-history(@history --> Str) {
         my %against = history-of(@history, @others, -> $e { speeds(@history, $e) });
         # the programs that moved most, in any engine, come first
         my @programs = %last<programs>.map(-> $p {
-            %( title => short($p), runs => @history, marks => marks-of(@history, @engines[0]),
+            %( title => short($p), runs => @history, marks => marks-of(@history),
                values => %( @engines.map(-> $e { $e => program-progress(@history, $p, $e) }) ) )
         }).sort(-> %h { -max(0, |%h<values>.values.map({ |.grep(*.defined).map({ .log.abs }) })), %h<title> }).list;
         @parts.push: qq:to/PART/;
