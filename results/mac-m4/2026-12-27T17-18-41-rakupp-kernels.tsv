@@ -1,0 +1,463 @@
+# format=2
+# suite=rakupp-kernels
+# title=Raku++ kernels (home turf of Raku++)
+# check=output
+# commit=646724a6
+# overhead=0.0042
+# machine=mac-m4
+# system=Darwin 25.6.0 arm64
+# hardware=Apple M4, 10 cores, 16 GB
+# note=The machine was quiet (load 2 to 4), as for the runs earlier the same day, so the seconds can be compared with those too.
+# note=The first run with Rakudo 2026.12. Its intcat took 70 to 89 billion instructions in the three rounds, against 61 to 66 with 2026.11.
+# note=The answer of parmap is checked from this run on: before, the time it prints was taken for a part of it.
+# bench=5b1cb83
+# rounds=3
+# engine rakudo=Welcome to Rakudo™ v2026.12., checkout at 040131f339 [3fdb2f048967]
+# engine rakupp=Raku++ 5.13.0-68-g646724a6 (2026-12-27) arm64-darwin, checkout at 646724a6 [20c5a833dcaa]
+# engine mutsu=mutsu 2.1.0, checkout at 584f3292a6 [b5fe62b58362]
+# engine microraku=no --version [b74fe646b94e]
+# engine rakupp-exe=Raku++ 5.13.0-68-g646724a6 (2026-12-27) arm64-darwin, checkout at 646724a6, compiling with --exe [20c5a833dcaa]
+# program tools/bench/append-shapes.raku=bf248fdf14fa
+# program tools/bench/arrayops.raku=c5471a093a8c
+# program tools/bench/arraypush.raku=b21a5c9f1e02
+# program tools/bench/bigint.raku=f9614af4b5f9
+# program tools/bench/fib.raku=9f1c9aa62fc7
+# program tools/bench/grammar-actions.raku=dc600b46970e
+# program tools/bench/grammar-lines.raku=a50e86f570f9
+# program tools/bench/grammar-raw.raku=8e4ca48064e6
+# program tools/bench/hash.raku=6f0c763e9b4c
+# program tools/bench/hashfill.raku=b607adb69114
+# program tools/bench/intcat.raku=6a7a7c4b49d6
+# program tools/bench/loopsum.raku=64c18faf6cd8
+# program tools/bench/mainwhen.raku=3391605175a3
+# program tools/bench/multiwhere-steady.raku=c59596e1115d
+# program tools/bench/multiwhere.raku=42dcc3401a92
+# program tools/bench/objects-steady.raku=24be8a9feb70
+# program tools/bench/objects.raku=1975554dc0a6
+# program tools/bench/parmap.raku=bb7c8f7a4298
+# program tools/bench/rats.raku=68bb235d96fc
+# program tools/bench/regex.raku=3c12470c8761
+# program tools/bench/sortby.raku=731101d4cbe7
+# program tools/bench/sortnums.raku=29c63a98072c
+# program tools/bench/startup.raku=3d242ef02b76
+# program tools/bench/strcat.raku=511d4299ada8
+# program tools/bench/streq.raku=da89c86f8808
+# program tools/bench/textsplit.raku=a663ecd2ac91
+program	round	engine	verdict	exit	wall	cpu	kib	instructions	load
+tools/bench/append-shapes.raku	0	rakupp-exe	native	0	1.9763	2.07	295808	69792723	
+tools/bench/append-shapes.raku	1	rakudo	unchecked	0	0.6936	0.81	486480	11448152162	2.15
+tools/bench/append-shapes.raku	1	rakupp	unchecked	0	0.2510	0.24	19488	6040511565	2.15
+tools/bench/append-shapes.raku	1	mutsu	unchecked	0	1.3553	1.34	78192	28386937431	2.15
+tools/bench/append-shapes.raku	1	microraku	failed	1	0.0063	0	8704	41399184	2.15
+tools/bench/append-shapes.raku	1	rakupp-exe	unchecked	0	0.1005	0.09	11136	2308496433	2.15
+tools/bench/append-shapes.raku	2	rakupp	unchecked	0	0.2524	0.24	19520	6040889812	2.15
+tools/bench/append-shapes.raku	2	mutsu	unchecked	0	1.3589	1.34	77440	28397026168	2.15
+tools/bench/append-shapes.raku	2	microraku	failed	1	0.0063	0	8560	41283532	2.15
+tools/bench/append-shapes.raku	2	rakupp-exe	unchecked	0	0.0994	0.09	11152	2308287391	2.15
+tools/bench/append-shapes.raku	2	rakudo	unchecked	0	0.6515	0.74	431472	10810719833	2.15
+tools/bench/append-shapes.raku	3	mutsu	unchecked	0	1.3573	1.34	78272	28362491195	2.14
+tools/bench/append-shapes.raku	3	microraku	failed	1	0.0064	0	8672	41311568	2.14
+tools/bench/append-shapes.raku	3	rakupp-exe	unchecked	0	0.0986	0.09	11216	2308507412	2.14
+tools/bench/append-shapes.raku	3	rakudo	unchecked	0	0.6945	0.81	433248	11488675299	2.14
+tools/bench/append-shapes.raku	3	rakupp	unchecked	0	0.2513	0.24	19472	6040870081	2.14
+tools/bench/arrayops.raku	0	rakupp-exe	native	0	0.7472	0.84	232560	34732523	
+tools/bench/arrayops.raku	1	microraku	same	0	0.4546	0.44	60288	7711174789	2.14
+tools/bench/arrayops.raku	1	rakupp-exe	same	0	0.0068	0	7536	47708258	2.14
+tools/bench/arrayops.raku	1	rakudo	same	0	0.1559	0.15	148976	2522242857	2.14
+tools/bench/arrayops.raku	1	rakupp	same	0	0.0071	0	10256	50845512	2.14
+tools/bench/arrayops.raku	1	mutsu	same	0	0.0127	0	40560	156895995	2.14
+tools/bench/arrayops.raku	2	rakupp-exe	same	0	0.0064	0	7504	47821538	2.14
+tools/bench/arrayops.raku	2	rakudo	same	0	0.1589	0.16	149504	2522136957	2.14
+tools/bench/arrayops.raku	2	rakupp	same	0	0.0070	0	10304	50919342	2.14
+tools/bench/arrayops.raku	2	mutsu	same	0	0.0128	0	40592	156807731	2.14
+tools/bench/arrayops.raku	2	microraku	same	0	0.4403	0.43	60256	7694084970	2.53
+tools/bench/arrayops.raku	3	rakudo	same	0	0.1596	0.16	148688	2522500477	2.53
+tools/bench/arrayops.raku	3	rakupp	same	0	0.0070	0	10272	50936608	2.53
+tools/bench/arrayops.raku	3	mutsu	same	0	0.0127	0	40560	156762729	2.53
+tools/bench/arrayops.raku	3	microraku	same	0	0.4497	0.44	60240	7711955548	2.53
+tools/bench/arrayops.raku	3	rakupp-exe	same	0	0.0065	0	7520	47797822	2.53
+tools/bench/arraypush.raku	0	rakupp-exe	native	0	0.7572	0.84	228800	49853511	
+tools/bench/arraypush.raku	1	rakupp	same	0	0.0175	0.01	39088	207429424	2.53
+tools/bench/arraypush.raku	1	mutsu	same	0	0.0135	0	34784	163715615	2.53
+tools/bench/arraypush.raku	1	microraku	failed	2	0.3141	0.3	86336	4690975927	2.53
+tools/bench/arraypush.raku	1	rakupp-exe	same	0	0.0130	0	34032	191389854	2.53
+tools/bench/arraypush.raku	1	rakudo	same	0	0.2366	0.25	176448	3999223474	2.53
+tools/bench/arraypush.raku	2	mutsu	same	0	0.0130	0	34800	163597873	2.53
+tools/bench/arraypush.raku	2	microraku	failed	2	0.3058	0.29	86320	4653843881	2.53
+tools/bench/arraypush.raku	2	rakupp-exe	same	0	0.0131	0	33968	191214425	2.53
+tools/bench/arraypush.raku	2	rakudo	same	0	0.2392	0.25	178400	4003096191	2.53
+tools/bench/arraypush.raku	2	rakupp	same	0	0.0144	0	39104	207620248	2.53
+tools/bench/arraypush.raku	3	microraku	failed	2	0.3156	0.3	86336	4684110786	2.53
+tools/bench/arraypush.raku	3	rakupp-exe	same	0	0.0130	0	33984	191375532	2.53
+tools/bench/arraypush.raku	3	rakudo	same	0	0.2380	0.25	178752	4002869864	2.53
+tools/bench/arraypush.raku	3	rakupp	same	0	0.0143	0	39104	207566726	2.53
+tools/bench/arraypush.raku	3	mutsu	same	0	0.0132	0	34816	163699575	2.53
+tools/bench/bigint.raku	0	rakupp-exe	native	0	0.6595	0.75	222784	35011865	
+tools/bench/bigint.raku	1	rakupp-exe	same	0	0.0100	0	7680	68815205	2.41
+tools/bench/bigint.raku	1	rakudo	same	0	0.1434	0.14	133408	1827771293	2.41
+tools/bench/bigint.raku	1	rakupp	same	0	0.0079	0	11696	80066959	2.41
+tools/bench/bigint.raku	1	mutsu	same	0	0.0105	0	31696	89971111	2.41
+tools/bench/bigint.raku	1	microraku	same	0	0.0156	0.01	13520	210667434	2.41
+tools/bench/bigint.raku	2	rakudo	same	0	0.1443	0.14	133632	1826875533	2.41
+tools/bench/bigint.raku	2	rakupp	same	0	0.0078	0	11584	79900005	2.41
+tools/bench/bigint.raku	2	mutsu	same	0	0.0102	0	31728	89947838	2.41
+tools/bench/bigint.raku	2	microraku	same	0	0.0158	0.01	13520	211135258	2.41
+tools/bench/bigint.raku	2	rakupp-exe	same	0	0.0071	0	7648	68810578	2.41
+tools/bench/bigint.raku	3	rakupp	same	0	0.0078	0	11680	80055748	2.41
+tools/bench/bigint.raku	3	mutsu	same	0	0.0104	0	31712	89909626	2.41
+tools/bench/bigint.raku	3	microraku	same	0	0.0156	0.01	13520	210830016	2.41
+tools/bench/bigint.raku	3	rakupp-exe	same	0	0.0069	0	7696	68866909	2.41
+tools/bench/bigint.raku	3	rakudo	same	0	0.1444	0.14	133840	1823368474	2.41
+tools/bench/fib.raku	0	rakupp-exe	native	0	0.6708	0.77	225376	47093683	
+tools/bench/fib.raku	1	mutsu	same	0	0.0166	0	32272	114818681	2.41
+tools/bench/fib.raku	1	microraku	failed	2	0.5169	0.51	29456	8912768355	2.45
+tools/bench/fib.raku	1	rakupp-exe	same	0	0.0077	0	6272	70537926	2.45
+tools/bench/fib.raku	1	rakudo	same	0	0.2722	0.27	142176	4715285473	2.45
+tools/bench/fib.raku	1	rakupp	same	0	0.0144	0	11408	198708048	2.45
+tools/bench/fib.raku	2	microraku	failed	2	0.5161	0.5	29408	8890152736	2.45
+tools/bench/fib.raku	2	rakupp-exe	same	0	0.0077	0	6272	70304191	2.45
+tools/bench/fib.raku	2	rakudo	same	0	0.2743	0.27	142576	4713120776	2.45
+tools/bench/fib.raku	2	rakupp	same	0	0.0144	0	11456	198797705	2.45
+tools/bench/fib.raku	2	mutsu	same	0	0.0124	0	32256	114815402	2.45
+tools/bench/fib.raku	3	rakupp-exe	same	0	0.0078	0	6272	70636719	2.45
+tools/bench/fib.raku	3	rakudo	same	0	0.2714	0.27	142416	4712567811	2.45
+tools/bench/fib.raku	3	rakupp	same	0	0.0138	0	11456	198659606	2.45
+tools/bench/fib.raku	3	mutsu	same	0	0.0129	0	32256	114829072	2.45
+tools/bench/fib.raku	3	microraku	failed	2	0.5155	0.5	29456	8837517354	2.45
+tools/bench/grammar-actions.raku	0	rakupp-exe	native	0	1.3201	1.42	272480	45983292	
+tools/bench/grammar-actions.raku	1	rakudo	same	0	0.3647	0.46	192288	5548250060	2.66
+tools/bench/grammar-actions.raku	1	rakupp	same	0	0.0622	0.05	73088	816945544	2.66
+tools/bench/grammar-actions.raku	1	mutsu	same	0	0.1100	0.1	75568	1426307269	2.66
+tools/bench/grammar-actions.raku	1	microraku	failed	2	1.2073	1.16	4334432	12812981330	2.66
+tools/bench/grammar-actions.raku	1	rakupp-exe	same	0	0.0527	0.04	67616	651553089	2.66
+tools/bench/grammar-actions.raku	2	rakupp	same	0	0.0663	0.05	73184	823737307	2.66
+tools/bench/grammar-actions.raku	2	mutsu	same	0	0.1095	0.09	75536	1429125483	2.66
+tools/bench/grammar-actions.raku	2	microraku	failed	2	1.0193	1	4329808	12464771597	2.66
+tools/bench/grammar-actions.raku	2	rakupp-exe	same	0	0.0497	0.04	67616	650965239	2.66
+tools/bench/grammar-actions.raku	2	rakudo	same	0	0.3739	0.47	191808	5623037276	2.66
+tools/bench/grammar-actions.raku	3	mutsu	same	0	0.1100	0.1	75520	1429244232	2.66
+tools/bench/grammar-actions.raku	3	microraku	failed	2	0.9907	0.97	4330240	12363361132	2.66
+tools/bench/grammar-actions.raku	3	rakupp-exe	same	0	0.0520	0.04	67616	650813369	2.66
+tools/bench/grammar-actions.raku	3	rakudo	same	0	0.3683	0.46	192016	5566379793	2.53
+tools/bench/grammar-actions.raku	3	rakupp	same	0	0.0648	0.05	73088	823633536	2.53
+tools/bench/grammar-lines.raku	0	rakupp-exe	native	0	1.1814	1.28	260080	44523083	
+tools/bench/grammar-lines.raku	1	microraku	differs	0	0.4218	0.41	55728	7980178682	2.53
+tools/bench/grammar-lines.raku	1	rakupp-exe	same	0	0.0376	0.03	10720	633995568	2.53
+tools/bench/grammar-lines.raku	1	rakudo	same	0	0.3071	0.36	178560	5015834795	2.53
+tools/bench/grammar-lines.raku	1	rakupp	same	0	0.0446	0.03	16624	708940024	2.53
+tools/bench/grammar-lines.raku	1	mutsu	same	0	0.0864	0.07	47104	1167525015	2.53
+tools/bench/grammar-lines.raku	2	rakupp-exe	same	0	0.0379	0.03	10720	633122085	2.53
+tools/bench/grammar-lines.raku	2	rakudo	same	0	0.3076	0.36	178208	5010440422	2.53
+tools/bench/grammar-lines.raku	2	rakupp	same	0	0.0445	0.03	16704	710007401	2.53
+tools/bench/grammar-lines.raku	2	mutsu	same	0	0.0865	0.07	47104	1167120413	2.53
+tools/bench/grammar-lines.raku	2	microraku	differs	0	0.4205	0.41	55776	7984372688	2.53
+tools/bench/grammar-lines.raku	3	rakudo	same	0	0.3071	0.36	179376	5022907237	2.64
+tools/bench/grammar-lines.raku	3	rakupp	same	0	0.0444	0.03	16640	709700349	2.64
+tools/bench/grammar-lines.raku	3	mutsu	same	0	0.0868	0.07	47072	1167460509	2.64
+tools/bench/grammar-lines.raku	3	microraku	differs	0	0.4179	0.4	55664	7981344400	2.64
+tools/bench/grammar-lines.raku	3	rakupp-exe	same	0	0.0379	0.03	10704	633505183	2.64
+tools/bench/grammar-raw.raku	0	rakupp-exe	native	0	1.1454	1.25	258176	43478954	
+tools/bench/grammar-raw.raku	1	rakupp	same	0	0.0227	0.01	29872	292839438	2.64
+tools/bench/grammar-raw.raku	1	mutsu	same	0	0.0262	0.01	55952	346578991	2.64
+tools/bench/grammar-raw.raku	1	microraku	failed	1	0.3014	0.29	488656	4925345099	2.64
+tools/bench/grammar-raw.raku	1	rakupp-exe	same	0	0.0192	0.01	24384	284860645	2.64
+tools/bench/grammar-raw.raku	1	rakudo	same	0	0.2880	0.34	185312	4999937092	2.64
+tools/bench/grammar-raw.raku	2	mutsu	same	0	0.0270	0.01	55968	347147472	2.64
+tools/bench/grammar-raw.raku	2	microraku	failed	1	0.3043	0.29	488448	4935937569	2.64
+tools/bench/grammar-raw.raku	2	rakupp-exe	same	0	0.0189	0.01	24368	285316730	2.64
+tools/bench/grammar-raw.raku	2	rakudo	same	0	0.2874	0.34	181872	5003550664	2.64
+tools/bench/grammar-raw.raku	2	rakupp	same	0	0.0201	0.01	29872	292668551	2.64
+tools/bench/grammar-raw.raku	3	microraku	failed	1	0.3122	0.29	484880	4973736723	2.64
+tools/bench/grammar-raw.raku	3	rakupp-exe	same	0	0.0196	0.01	24368	286240639	2.64
+tools/bench/grammar-raw.raku	3	rakudo	same	0	0.2902	0.34	181328	5006303924	2.67
+tools/bench/grammar-raw.raku	3	rakupp	same	0	0.0202	0.01	29824	293108389	2.67
+tools/bench/grammar-raw.raku	3	mutsu	same	0	0.0272	0.01	55936	347461664	2.67
+tools/bench/hash.raku	0	rakupp-exe	native	0	0.7058	0.8	226032	34903337	
+tools/bench/hash.raku	1	rakupp-exe	same	0	0.0114	0	6944	81035997	2.67
+tools/bench/hash.raku	1	rakudo	same	0	0.1119	0.11	143856	1882999257	2.67
+tools/bench/hash.raku	1	rakupp	same	0	0.0087	0	11104	84894355	2.67
+tools/bench/hash.raku	1	mutsu	same	0	0.0099	0	31136	87743940	2.67
+tools/bench/hash.raku	1	microraku	same	0	0.1313	0.12	41728	1955687170	2.67
+tools/bench/hash.raku	2	rakudo	same	0	0.1122	0.11	143568	1883393298	2.67
+tools/bench/hash.raku	2	rakupp	same	0	0.0089	0	11072	84947240	2.67
+tools/bench/hash.raku	2	mutsu	same	0	0.0100	0	31168	87497556	2.67
+tools/bench/hash.raku	2	microraku	same	0	0.1304	0.12	41696	1940974589	2.67
+tools/bench/hash.raku	2	rakupp-exe	same	0	0.0082	0	6928	80983924	2.67
+tools/bench/hash.raku	3	rakupp	same	0	0.0087	0	11088	84935304	2.67
+tools/bench/hash.raku	3	mutsu	same	0	0.0097	0	31136	87548076	2.67
+tools/bench/hash.raku	3	microraku	same	0	0.1308	0.12	41696	1947874209	2.67
+tools/bench/hash.raku	3	rakupp-exe	same	0	0.0084	0	6944	81183435	2.67
+tools/bench/hash.raku	3	rakudo	same	0	0.1120	0.11	143920	1879199981	2.67
+tools/bench/hashfill.raku	0	rakupp-exe	native	0	0.8059	0.91	231712	49443996	
+tools/bench/hashfill.raku	1	mutsu	same	0	0.0238	0.01	52256	272627747	2.67
+tools/bench/hashfill.raku	1	microraku	failed	2	0.3724	0.36	80208	5521615011	2.70
+tools/bench/hashfill.raku	1	rakupp-exe	same	0	0.0281	0.02	35600	406183767	2.70
+tools/bench/hashfill.raku	1	rakudo	same	0	0.2535	0.26	231744	3294495081	2.70
+tools/bench/hashfill.raku	1	rakupp	same	0	0.0395	0.03	34704	684983840	2.70
+tools/bench/hashfill.raku	2	microraku	failed	2	0.3723	0.36	80224	5552094807	2.70
+tools/bench/hashfill.raku	2	rakupp-exe	same	0	0.0276	0.02	35616	406308223	2.70
+tools/bench/hashfill.raku	2	rakudo	same	0	0.2527	0.26	230448	3287429494	2.70
+tools/bench/hashfill.raku	2	rakupp	same	0	0.0404	0.03	34656	685431766	2.70
+tools/bench/hashfill.raku	2	mutsu	same	0	0.0220	0.01	52224	272241917	2.70
+tools/bench/hashfill.raku	3	rakupp-exe	same	0	0.0277	0.02	35584	406188259	2.70
+tools/bench/hashfill.raku	3	rakudo	same	0	0.2524	0.26	231344	3291079411	2.70
+tools/bench/hashfill.raku	3	rakupp	same	0	0.0391	0.03	34720	684355541	2.70
+tools/bench/hashfill.raku	3	mutsu	same	0	0.0268	0.01	52224	271634199	2.70
+tools/bench/hashfill.raku	3	microraku	failed	2	0.3600	0.34	80256	5531039889	2.70
+tools/bench/intcat.raku	0	rakupp-exe	native	0	1.1712	1.01	226256	50623665	
+tools/bench/intcat.raku	1	rakudo	same	0	12.4514	10.31	8309088	69971359615	2.82
+tools/bench/intcat.raku	1	rakupp	same	0	0.0530	0.04	36768	979980354	2.82
+tools/bench/intcat.raku	1	mutsu	same	0	0.1374	0.03	51184	633844551	2.82
+tools/bench/intcat.raku	1	microraku	failed	2	48.9313	48.9	60336	663848149792	3.21
+tools/bench/intcat.raku	1	rakupp-exe	same	0	0.0700	0.04	31440	984816811	3.21
+tools/bench/intcat.raku	2	rakupp	same	0	0.0463	0.04	36736	976702359	3.21
+tools/bench/intcat.raku	2	mutsu	same	0	0.0237	0.01	51168	490342372	3.21
+tools/bench/intcat.raku	2	microraku	failed	2	48.8807	48.86	120816	663677058395	3.66
+tools/bench/intcat.raku	2	rakupp-exe	same	0	0.0439	0.03	31408	960231677	3.66
+tools/bench/intcat.raku	2	rakudo	same	0	19.0216	14.9	7239408	89442651598	3.98
+tools/bench/intcat.raku	3	mutsu	same	0	0.1395	0.03	50528	634420835	3.98
+tools/bench/intcat.raku	3	microraku	failed	2	48.3448	48.31	56400	663909834167	3.41
+tools/bench/intcat.raku	3	rakupp-exe	same	0	0.0671	0.04	31472	984243644	3.41
+tools/bench/intcat.raku	3	rakudo	same	0	14.8153	11.84	7907888	77282908652	3.40
+tools/bench/intcat.raku	3	rakupp	same	0	0.0678	0.04	36768	1000069931	3.40
+tools/bench/loopsum.raku	0	rakupp-exe	native	0	1.1776	0.95	222544	39071850	
+tools/bench/loopsum.raku	1	microraku	failed	2	0.3123	0.29	40448	4285967124	3.40
+tools/bench/loopsum.raku	1	rakupp-exe	same	0	0.0062	0	6336	32077806	3.40
+tools/bench/loopsum.raku	1	rakudo	same	0	0.1603	0.16	199264	2891307591	3.40
+tools/bench/loopsum.raku	1	rakupp	same	0	0.0081	0	10544	61978350	3.40
+tools/bench/loopsum.raku	1	mutsu	same	0	0.1146	0.02	29520	210806603	3.40
+tools/bench/loopsum.raku	2	rakupp-exe	same	0	0.0063	0	6304	32108487	3.40
+tools/bench/loopsum.raku	2	rakudo	same	0	0.1612	0.16	197984	2888739126	3.40
+tools/bench/loopsum.raku	2	rakupp	same	0	0.0075	0	10592	61906995	3.40
+tools/bench/loopsum.raku	2	mutsu	same	0	0.0090	0	29520	73878816	3.40
+tools/bench/loopsum.raku	2	microraku	failed	2	0.2868	0.27	40480	4260942190	3.37
+tools/bench/loopsum.raku	3	rakudo	same	0	0.1574	0.16	199920	2890485667	3.37
+tools/bench/loopsum.raku	3	rakupp	same	0	0.0075	0	10560	62048100	3.37
+tools/bench/loopsum.raku	3	mutsu	same	0	0.0090	0	29520	73873962	3.37
+tools/bench/loopsum.raku	3	microraku	failed	2	0.2843	0.27	40512	4278794839	3.37
+tools/bench/loopsum.raku	3	rakupp-exe	same	0	0.0060	0	6320	32100000	3.37
+tools/bench/mainwhen.raku	0	rakupp-exe	native	0	0.6868	0.78	224048	49972094	
+tools/bench/mainwhen.raku	1	rakupp	same	0	0.0126	0	11680	87371367	3.37
+tools/bench/mainwhen.raku	1	mutsu	same	0	0.0108	0	30480	61966197	3.37
+tools/bench/mainwhen.raku	1	microraku	failed	2	0.3328	0.32	33600	5199078230	3.37
+tools/bench/mainwhen.raku	1	rakupp-exe	same	0	0.0057	0	6288	29494999	3.37
+tools/bench/mainwhen.raku	1	rakudo	same	0	0.2573	0.26	153808	4172111048	3.37
+tools/bench/mainwhen.raku	2	mutsu	same	0	0.0088	0	30480	58661150	3.37
+tools/bench/mainwhen.raku	2	microraku	failed	2	0.3318	0.32	33632	5198483543	3.37
+tools/bench/mainwhen.raku	2	rakupp-exe	same	0	0.0059	0	6304	29420512	3.37
+tools/bench/mainwhen.raku	2	rakudo	same	0	0.2560	0.26	153488	4178345663	3.37
+tools/bench/mainwhen.raku	2	rakupp	same	0	0.0088	0	11696	87286111	3.37
+tools/bench/mainwhen.raku	3	microraku	failed	2	0.3317	0.32	33600	5229717302	3.37
+tools/bench/mainwhen.raku	3	rakupp-exe	same	0	0.0059	0	6272	29564515	3.37
+tools/bench/mainwhen.raku	3	rakudo	same	0	0.2576	0.26	154192	4170033065	3.37
+tools/bench/mainwhen.raku	3	rakupp	same	0	0.0088	0	11696	87242158	3.37
+tools/bench/mainwhen.raku	3	mutsu	same	0	0.0086	0	30480	58699889	3.37
+tools/bench/multiwhere-steady.raku	0	rakupp-exe	bundled	0	0.9983	1.02	277760	51095668	
+tools/bench/multiwhere-steady.raku	1	rakupp-exe	same	0	0.0390	0.03	11136	838645901	3.26
+tools/bench/multiwhere-steady.raku	1	rakudo	same	0	0.8698	0.88	154672	14167960223	3.26
+tools/bench/multiwhere-steady.raku	1	rakupp	same	0	0.0421	0.03	12848	842990169	3.26
+tools/bench/multiwhere-steady.raku	1	mutsu	same	0	0.6038	0.56	41968	15422551310	3.26
+tools/bench/multiwhere-steady.raku	1	microraku	failed	2	0.0075	0	7184	27846356	3.26
+tools/bench/multiwhere-steady.raku	2	rakudo	same	0	0.8429	0.85	154720	14167311834	3.40
+tools/bench/multiwhere-steady.raku	2	rakupp	same	0	0.0396	0.03	12768	840133276	3.40
+tools/bench/multiwhere-steady.raku	2	mutsu	same	0	0.5766	0.56	41968	15378274392	3.40
+tools/bench/multiwhere-steady.raku	2	microraku	failed	2	0.0054	0	7200	24778631	3.40
+tools/bench/multiwhere-steady.raku	2	rakupp-exe	same	0	0.0387	0.03	11120	838550173	3.40
+tools/bench/multiwhere-steady.raku	3	rakupp	same	0	0.0389	0.03	12784	840237334	3.40
+tools/bench/multiwhere-steady.raku	3	mutsu	same	0	0.5782	0.57	41968	15378286755	3.40
+tools/bench/multiwhere-steady.raku	3	microraku	failed	2	0.0054	0	7200	24759559	3.40
+tools/bench/multiwhere-steady.raku	3	rakupp-exe	same	0	0.0385	0.03	11136	838688891	3.40
+tools/bench/multiwhere-steady.raku	3	rakudo	same	0	0.8417	0.85	154544	14162276811	3.40
+tools/bench/multiwhere.raku	0	rakupp-exe	bundled	0	0.9270	1.03	276912	37099886	
+tools/bench/multiwhere.raku	1	mutsu	same	0	0.0909	0.08	41968	2107235478	3.40
+tools/bench/multiwhere.raku	1	microraku	failed	2	0.0055	0	7200	24770535	3.40
+tools/bench/multiwhere.raku	1	rakupp-exe	same	0	0.0106	0	10112	137602426	3.40
+tools/bench/multiwhere.raku	1	rakudo	same	0	0.2126	0.23	154592	3363371311	3.28
+tools/bench/multiwhere.raku	1	rakupp	same	0	0.0115	0	11760	139353934	3.28
+tools/bench/multiwhere.raku	2	microraku	failed	2	0.0058	0	7184	24903447	3.28
+tools/bench/multiwhere.raku	2	rakupp-exe	same	0	0.0111	0	10160	137688319	3.28
+tools/bench/multiwhere.raku	2	rakudo	same	0	0.2111	0.22	154400	3355777183	3.28
+tools/bench/multiwhere.raku	2	rakupp	same	0	0.0106	0	11792	139366891	3.28
+tools/bench/multiwhere.raku	2	mutsu	same	0	0.0868	0.08	42000	2106412440	3.28
+tools/bench/multiwhere.raku	3	rakupp-exe	same	0	0.0105	0	10192	137799260	3.28
+tools/bench/multiwhere.raku	3	rakudo	same	0	0.2109	0.23	154288	3360687273	3.28
+tools/bench/multiwhere.raku	3	rakupp	same	0	0.0111	0	11792	139363281	3.28
+tools/bench/multiwhere.raku	3	mutsu	same	0	0.1022	0.09	41968	2112682777	3.28
+tools/bench/multiwhere.raku	3	microraku	failed	2	0.0058	0	7200	24826306	3.28
+tools/bench/objects-steady.raku	0	rakupp-exe	native	0	1.0153	1.11	255440	53067279	
+tools/bench/objects-steady.raku	1	rakudo	same	0	0.9029	0.92	172176	16215581341	3.18
+tools/bench/objects-steady.raku	1	rakupp	same	0	0.0264	0.02	12688	540300307	3.18
+tools/bench/objects-steady.raku	1	mutsu	same	0	0.0167	0	40864	153909519	3.18
+tools/bench/objects-steady.raku	1	microraku	failed	2	0.4850	0.47	24800	7910612666	3.18
+tools/bench/objects-steady.raku	1	rakupp-exe	same	0	0.0246	0.01	7088	523554383	3.18
+tools/bench/objects-steady.raku	2	rakupp	same	0	0.0260	0.02	12672	540199025	3.18
+tools/bench/objects-steady.raku	2	mutsu	same	0	0.0130	0	40848	149981058	3.18
+tools/bench/objects-steady.raku	2	microraku	failed	2	0.4850	0.47	24800	7932605427	3.18
+tools/bench/objects-steady.raku	2	rakupp-exe	same	0	0.0248	0.02	7120	523710461	3.18
+tools/bench/objects-steady.raku	2	rakudo	same	0	0.9044	0.91	168656	16211562066	3.18
+tools/bench/objects-steady.raku	3	mutsu	same	0	0.0130	0	40848	149931643	3.18
+tools/bench/objects-steady.raku	3	microraku	failed	2	0.4831	0.47	24768	7914725679	3.18
+tools/bench/objects-steady.raku	3	rakupp-exe	same	0	0.0272	0.02	7168	523796170	3.18
+tools/bench/objects-steady.raku	3	rakudo	same	0	0.9396	0.96	168656	16228743704	3.18
+tools/bench/objects-steady.raku	3	rakupp	same	0	0.0273	0.02	12688	540455982	3.18
+tools/bench/objects.raku	0	rakupp-exe	native	0	1.0611	1.17	255200	51665352	
+tools/bench/objects.raku	1	microraku	failed	2	0.5053	0.49	24768	7921498422	3.17
+tools/bench/objects.raku	1	rakupp-exe	same	0	0.0081	0	7104	78509331	3.17
+tools/bench/objects.raku	1	rakudo	same	0	0.1962	0.21	164576	3202157196	3.17
+tools/bench/objects.raku	1	rakupp	same	0	0.0098	0	12736	94720532	3.17
+tools/bench/objects.raku	1	mutsu	same	0	0.0108	0	40848	66410495	3.17
+tools/bench/objects.raku	2	rakupp-exe	same	0	0.0081	0	7088	78171349	3.17
+tools/bench/objects.raku	2	rakudo	same	0	0.1966	0.21	165072	3201135046	3.17
+tools/bench/objects.raku	2	rakupp	same	0	0.0098	0	12704	94640513	3.17
+tools/bench/objects.raku	2	mutsu	same	0	0.0111	0	40832	66387796	3.17
+tools/bench/objects.raku	2	microraku	failed	2	0.4921	0.47	24720	7916508794	3.17
+tools/bench/objects.raku	3	rakudo	same	0	0.1996	0.21	164864	3200507521	3.17
+tools/bench/objects.raku	3	rakupp	same	0	0.0098	0	12688	94836035	3.17
+tools/bench/objects.raku	3	mutsu	same	0	0.0118	0	40832	66766086	3.17
+tools/bench/objects.raku	3	microraku	failed	2	0.5044	0.49	24752	7921134453	3.17
+tools/bench/objects.raku	3	rakupp-exe	same	0	0.0085	0	7136	78411796	3.17
+tools/bench/parmap.raku	0	rakupp-exe	native	0	0.8799	0.98	238368	53498186	
+tools/bench/parmap.raku	1	rakupp	same	0	0.1371	0.88	15776	14502100472	3.23
+tools/bench/parmap.raku	1	mutsu	same	0	0.0244	0.02	50336	260978286	3.23
+tools/bench/parmap.raku	1	microraku	failed	2	0.3568	0.34	19472	5420191422	3.23
+tools/bench/parmap.raku	1	rakupp-exe	same	0	0.0065	0	8800	84096812	3.23
+tools/bench/parmap.raku	1	rakudo	same	0	0.4680	2.07	522464	28746282841	3.23
+tools/bench/parmap.raku	2	mutsu	same	0	0.0130	0.01	50352	238639988	3.23
+tools/bench/parmap.raku	2	microraku	failed	2	0.3618	0.34	19408	5422560844	3.23
+tools/bench/parmap.raku	2	rakupp-exe	same	0	0.0070	0	8752	84159505	3.23
+tools/bench/parmap.raku	2	rakudo	same	0	0.4648	2.05	457696	28595498997	3.23
+tools/bench/parmap.raku	2	rakupp	same	0	0.1319	0.9	15744	14510077914	3.23
+tools/bench/parmap.raku	3	microraku	failed	2	0.3600	0.34	19472	5388913334	3.23
+tools/bench/parmap.raku	3	rakupp-exe	same	0	0.0072	0	8800	84324702	3.23
+tools/bench/parmap.raku	3	rakudo	same	0	0.4845	2.07	489008	28663500708	3.23
+tools/bench/parmap.raku	3	rakupp	same	0	0.1506	0.92	15776	14504264235	3.23
+tools/bench/parmap.raku	3	mutsu	same	0	0.0123	0.01	50352	238258798	3.23
+tools/bench/rats.raku	0	rakupp-exe	native	0	0.7136	0.82	227216	48722656	
+tools/bench/rats.raku	1	rakupp-exe	same	0	0.0275	0.02	6496	269781648	3.13
+tools/bench/rats.raku	1	rakudo	same	0	0.2017	0.2	144592	3401979238	3.13
+tools/bench/rats.raku	1	rakupp	same	0	0.0271	0.02	11776	285815282	3.13
+tools/bench/rats.raku	1	mutsu	same	0	0.0140	0	31488	103254636	3.13
+tools/bench/rats.raku	1	microraku	failed	2	0.3329	0.32	29328	4704070045	3.13
+tools/bench/rats.raku	2	rakudo	same	0	0.2028	0.2	145072	3402199361	3.13
+tools/bench/rats.raku	2	rakupp	same	0	0.0271	0.02	11808	285905210	3.13
+tools/bench/rats.raku	2	mutsu	same	0	0.0135	0	31488	103149382	3.13
+tools/bench/rats.raku	2	microraku	failed	2	0.3300	0.32	29232	4679274190	3.13
+tools/bench/rats.raku	2	rakupp-exe	same	0	0.0257	0.02	6480	269513262	3.13
+tools/bench/rats.raku	3	rakupp	same	0	0.0266	0.02	11792	285790397	3.13
+tools/bench/rats.raku	3	mutsu	same	0	0.0133	0	31488	103254247	3.13
+tools/bench/rats.raku	3	microraku	failed	2	0.3297	0.32	29360	4703485509	3.13
+tools/bench/rats.raku	3	rakupp-exe	same	0	0.0255	0.02	6464	269503813	3.13
+tools/bench/rats.raku	3	rakudo	same	0	0.2058	0.21	144912	3402307537	3.13
+tools/bench/regex.raku	0	rakupp-exe	native	0	0.6735	0.78	224656	37430631	
+tools/bench/regex.raku	1	mutsu	same	0	0.0331	0.02	31072	435699800	3.13
+tools/bench/regex.raku	1	microraku	same	0	0.2368	0.22	37536	4077153665	3.13
+tools/bench/regex.raku	1	rakupp-exe	same	0	0.0098	0	6816	137808701	3.13
+tools/bench/regex.raku	1	rakudo	same	0	0.1608	0.16	151200	2661270537	3.04
+tools/bench/regex.raku	1	rakupp	same	0	0.0130	0	11152	208341251	3.04
+tools/bench/regex.raku	2	microraku	same	0	0.2357	0.22	37536	4071797354	3.04
+tools/bench/regex.raku	2	rakupp-exe	same	0	0.0097	0	6800	137842260	3.04
+tools/bench/regex.raku	2	rakudo	same	0	0.1620	0.16	151392	2663448811	3.04
+tools/bench/regex.raku	2	rakupp	same	0	0.0137	0	11232	208695084	3.04
+tools/bench/regex.raku	2	mutsu	same	0	0.0267	0.01	31040	432465616	3.04
+tools/bench/regex.raku	3	rakupp-exe	same	0	0.0103	0	6800	137868608	3.04
+tools/bench/regex.raku	3	rakudo	same	0	0.1663	0.17	150512	2664100758	3.04
+tools/bench/regex.raku	3	rakupp	same	0	0.0139	0	11168	208708793	3.04
+tools/bench/regex.raku	3	mutsu	same	0	0.0271	0.02	31040	432341171	3.04
+tools/bench/regex.raku	3	microraku	same	0	0.2419	0.22	37536	4069319419	3.04
+tools/bench/sortby.raku	0	rakupp-exe	native	0	0.8266	0.92	234096	48702229	
+tools/bench/sortby.raku	1	rakudo	same	0	0.1367	0.15	153712	2205318170	3.04
+tools/bench/sortby.raku	1	rakupp	same	0	0.0170	0.01	18448	233575716	3.04
+tools/bench/sortby.raku	1	mutsu	same	0	0.0208	0.01	35872	317977504	3.04
+tools/bench/sortby.raku	1	microraku	same	0	0.1155	0.1	84256	1845626487	3.04
+tools/bench/sortby.raku	1	rakupp-exe	same	0	0.0125	0	12720	177637695	3.04
+tools/bench/sortby.raku	2	rakupp	same	0	0.0160	0.01	18400	233041643	3.04
+tools/bench/sortby.raku	2	mutsu	same	0	0.0196	0.01	35872	316392662	3.04
+tools/bench/sortby.raku	2	microraku	same	0	0.1154	0.1	84736	1847220722	3.04
+tools/bench/sortby.raku	2	rakupp-exe	same	0	0.0129	0	12704	177759735	3.04
+tools/bench/sortby.raku	2	rakudo	same	0	0.1299	0.14	154624	2201169563	3.04
+tools/bench/sortby.raku	3	mutsu	same	0	0.0190	0.01	35856	316283696	3.04
+tools/bench/sortby.raku	3	microraku	same	0	0.1163	0.1	84688	1845049994	3.04
+tools/bench/sortby.raku	3	rakupp-exe	same	0	0.0130	0	12752	177799434	3.04
+tools/bench/sortby.raku	3	rakudo	same	0	0.1316	0.14	154224	2200812608	3.04
+tools/bench/sortby.raku	3	rakupp	same	0	0.0156	0.01	18448	232924549	3.04
+tools/bench/sortnums.raku	0	rakupp-exe	native	0	0.7979	0.9	232480	35469451	
+tools/bench/sortnums.raku	1	microraku	failed	2	0.1100	0.1	60624	1584234097	3.12
+tools/bench/sortnums.raku	1	rakupp-exe	same	0	0.0104	0	15744	75798994	3.12
+tools/bench/sortnums.raku	1	rakudo	same	0	0.1525	0.16	160736	2605206253	3.12
+tools/bench/sortnums.raku	1	rakupp	same	0	0.0116	0	19824	86914260	3.12
+tools/bench/sortnums.raku	1	mutsu	same	0	0.0129	0	33952	118495800	3.12
+tools/bench/sortnums.raku	2	rakupp-exe	same	0	0.0104	0	15744	75593156	3.12
+tools/bench/sortnums.raku	2	rakudo	same	0	0.1508	0.16	159936	2601957651	3.12
+tools/bench/sortnums.raku	2	rakupp	same	0	0.0111	0	19808	86725183	3.12
+tools/bench/sortnums.raku	2	mutsu	same	0	0.0122	0	33952	117745871	3.12
+tools/bench/sortnums.raku	2	microraku	failed	2	0.1033	0.09	60576	1583513292	3.12
+tools/bench/sortnums.raku	3	rakudo	same	0	0.1506	0.16	158608	2605726203	3.12
+tools/bench/sortnums.raku	3	rakupp	same	0	0.0111	0	19792	86723773	3.12
+tools/bench/sortnums.raku	3	mutsu	same	0	0.0126	0	33968	117874897	3.12
+tools/bench/sortnums.raku	3	microraku	failed	2	0.1038	0.09	60608	1576451024	3.12
+tools/bench/sortnums.raku	3	rakupp-exe	same	0	0.0105	0	15792	75584095	3.12
+tools/bench/startup.raku	0	rakupp-exe	native	0	0.6641	0.77	221040	45148089	
+tools/bench/startup.raku	1	rakupp	same	0	0.0081	0	10544	41861925	3.12
+tools/bench/startup.raku	1	mutsu	same	0	0.0085	0	22512	41042196	3.12
+tools/bench/startup.raku	1	microraku	same	0	0.0050	0	5280	21847030	3.12
+tools/bench/startup.raku	1	rakupp-exe	same	0	0.0062	0	6208	27068543	3.12
+tools/bench/startup.raku	1	rakudo	same	0	0.0629	0.06	105728	966158268	3.12
+tools/bench/startup.raku	2	mutsu	same	0	0.0080	0	22480	41093269	3.12
+tools/bench/startup.raku	2	microraku	same	0	0.0055	0	5280	22067911	3.12
+tools/bench/startup.raku	2	rakupp-exe	same	0	0.0059	0	6224	27159402	3.12
+tools/bench/startup.raku	2	rakudo	same	0	0.0635	0.06	105936	966322760	3.12
+tools/bench/startup.raku	2	rakupp	same	0	0.0071	0	10528	41958834	3.12
+tools/bench/startup.raku	3	microraku	same	0	0.0052	0	5280	21935525	3.12
+tools/bench/startup.raku	3	rakupp-exe	same	0	0.0060	0	6240	27309490	3.12
+tools/bench/startup.raku	3	rakudo	same	0	0.0638	0.06	105968	967141145	3.12
+tools/bench/startup.raku	3	rakupp	same	0	0.0072	0	10576	42059275	3.12
+tools/bench/startup.raku	3	mutsu	same	0	0.0077	0	22512	40899901	3.12
+tools/bench/strcat.raku	0	rakupp-exe	native	0	0.7122	0.81	225248	34961283	
+tools/bench/strcat.raku	1	rakupp-exe	same	0	0.0071	0	6480	31564339	3.11
+tools/bench/strcat.raku	1	rakudo	same	0	0.0828	0.08	121184	1264994772	3.11
+tools/bench/strcat.raku	1	rakupp	same	0	0.0067	0	11040	38633618	3.11
+tools/bench/strcat.raku	1	mutsu	same	0	0.0091	0	30656	50935160	3.11
+tools/bench/strcat.raku	1	microraku	same	0	0.3866	0.38	39440	5278040480	3.11
+tools/bench/strcat.raku	2	rakudo	same	0	0.0798	0.08	120896	1263482993	3.11
+tools/bench/strcat.raku	2	rakupp	same	0	0.0066	0	11056	38661163	3.11
+tools/bench/strcat.raku	2	mutsu	same	0	0.0092	0	30656	50863966	3.11
+tools/bench/strcat.raku	2	microraku	same	0	0.3995	0.38	39408	5285357920	3.11
+tools/bench/strcat.raku	2	rakupp-exe	same	0	0.0066	0	6528	31439908	3.11
+tools/bench/strcat.raku	3	rakupp	same	0	0.0069	0	11072	38670007	3.11
+tools/bench/strcat.raku	3	mutsu	same	0	0.0092	0	30640	50867422	3.11
+tools/bench/strcat.raku	3	microraku	same	0	0.3933	0.38	39072	5278731852	3.11
+tools/bench/strcat.raku	3	rakupp-exe	same	0	0.0064	0	6512	31412695	3.11
+tools/bench/strcat.raku	3	rakudo	same	0	0.0809	0.08	121264	1267299169	3.11
+tools/bench/streq.raku	0	rakupp-exe	native	0	0.7219	0.82	226384	47736208	
+tools/bench/streq.raku	1	mutsu	same	0	0.0120	0	30192	96456211	3.11
+tools/bench/streq.raku	1	microraku	failed	2	0.3705	0.35	32912	6276317948	3.11
+tools/bench/streq.raku	1	rakupp-exe	same	0	0.0101	0	6288	97107172	3.11
+tools/bench/streq.raku	1	rakudo	same	0	0.1706	0.17	143888	2942342864	3.11
+tools/bench/streq.raku	1	rakupp	same	0	0.0194	0.01	12112	314465186	3.11
+tools/bench/streq.raku	2	microraku	failed	2	0.3569	0.34	32944	6287195539	3.11
+tools/bench/streq.raku	2	rakupp-exe	same	0	0.0101	0	6272	97089678	3.11
+tools/bench/streq.raku	2	rakudo	same	0	0.1716	0.18	143664	2942279879	3.10
+tools/bench/streq.raku	2	rakupp	same	0	0.0202	0.01	12064	314562814	3.10
+tools/bench/streq.raku	2	mutsu	same	0	0.0108	0	30208	96440482	3.10
+tools/bench/streq.raku	3	rakupp-exe	same	0	0.0099	0	6288	96985218	3.10
+tools/bench/streq.raku	3	rakudo	same	0	0.1715	0.17	142816	2935985719	3.10
+tools/bench/streq.raku	3	rakupp	same	0	0.0198	0.01	12032	314457809	3.10
+tools/bench/streq.raku	3	mutsu	same	0	0.0104	0	30208	96251304	3.10
+tools/bench/streq.raku	3	microraku	failed	2	0.3572	0.34	32928	6276267992	3.10
+tools/bench/textsplit.raku	0	rakupp-exe	native	0	0.8671	0.97	237424	49586261	
+tools/bench/textsplit.raku	1	rakudo	same	0	0.1723	0.19	173520	2722773759	3.10
+tools/bench/textsplit.raku	1	rakupp	same	0	0.0320	0.02	21472	605086598	3.10
+tools/bench/textsplit.raku	1	mutsu	same	0	0.0632	0.05	41280	966387044	3.10
+tools/bench/textsplit.raku	1	microraku	same	0	0.2522	0.23	73152	4102327911	3.10
+tools/bench/textsplit.raku	1	rakupp-exe	same	0	0.0189	0.01	15360	325564047	3.10
+tools/bench/textsplit.raku	2	rakupp	same	0	0.0332	0.02	21424	605222466	3.10
+tools/bench/textsplit.raku	2	mutsu	same	0	0.0602	0.05	41312	964879589	3.10
+tools/bench/textsplit.raku	2	microraku	same	0	0.2440	0.23	71712	4093862085	3.10
+tools/bench/textsplit.raku	2	rakupp-exe	same	0	0.0189	0.01	15424	327133074	3.10
+tools/bench/textsplit.raku	2	rakudo	same	0	0.1692	0.19	181184	2725771907	3.10
+tools/bench/textsplit.raku	3	mutsu	same	0	0.0606	0.05	41264	965050660	3.10
+tools/bench/textsplit.raku	3	microraku	same	0	0.2421	0.23	73184	4099710207	3.10
+tools/bench/textsplit.raku	3	rakupp-exe	same	0	0.0198	0.01	15392	327207227	3.10
+tools/bench/textsplit.raku	3	rakudo	same	0	0.1691	0.19	174384	2722252501	3.10
+tools/bench/textsplit.raku	3	rakupp	same	0	0.0319	0.02	21488	605155370	3.10
+# finished=2026-12-27T17:24:24Z

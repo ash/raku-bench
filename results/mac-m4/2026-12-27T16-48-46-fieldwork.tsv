@@ -1,0 +1,259 @@
+# format=2
+# suite=fieldwork
+# title=Fieldwork: Anton Antonov's Raku Application Benchmarks
+# check=output
+# commit=7c54cb9
+# overhead=0.0042
+# machine=mac-m4
+# system=Darwin 25.6.0 arm64
+# hardware=Apple M4, 10 cores, 16 GB
+# note=The machine was quiet but for a short burst (load 2 to 4, once 7), so the seconds can be compared with the run earlier the same day.
+# note=The first run with Rakudo 2026.12. Raku++ has the fix for what had slowed Geographic-names down.
+# note=Find-clusters and nD-integrals start from random points: the work of one build differs from round to round, and their changes since the last run say nothing.
+# bench=e1ba4b0
+# rounds=3
+# engine rakudo=Welcome to Rakudo™ v2026.12., checkout at 040131f339 [3fdb2f048967]
+# engine rakupp=Raku++ 5.13.0-68-g646724a6 (2026-12-27) arm64-darwin, checkout at 646724a6 [20c5a833dcaa]
+# engine mutsu=mutsu 2.1.0, checkout at 584f3292a6 [b5fe62b58362]
+# engine microraku=no --version [b74fe646b94e]
+# engine rakupp-exe=Raku++ 5.13.0-68-g646724a6 (2026-12-27) arm64-darwin, checkout at 646724a6, compiling with --exe [20c5a833dcaa]
+# program Raku/association-rules/Frequent-sets.raku=1596a90bb649
+# program Raku/clustering/Find-clusters.raku=b2e3a2d472ec
+# program Raku/data-ingestion/File-imports.raku=b4540b54e7aa
+# program Raku/graphs/Grid-graph-shortest-path.raku=dc82a96ba6dd
+# program Raku/number-theory/Brute-force-expressions-search.raku=9494759e7a31
+# program Raku/numeric-word-forms/Armenian-number-parsing.raku=f2a6f12cb390
+# program Raku/numerical-integration/1D-integrals.raku=41c97cb86ec4
+# program Raku/numerical-integration/nD-integrals.raku=01a70fefe52f
+# program Raku/parsers/Geographic-names.raku=f8e9e28eb856
+# program Raku/prefix-trees/Trie-creation-native.raku=c209e8cb5ea2
+# program Raku/prefix-trees/Trie-creation.raku=ca9e01adbb6b
+# program Raku/quantile-regression/Quantile-regression-fittings.raku=454b015a0576
+# program Raku/recommender-systems/Classification.raku=7fa10124c849
+# program Raku/stoichiometry/Balance-chemical-equations.raku=c43831a4d3db
+program	round	engine	verdict	exit	wall	cpu	kib	instructions	load
+Raku/association-rules/Frequent-sets.raku	0	rakupp-exe	bundled	0	25.6843	25.4	1115824	7552213116	
+Raku/association-rules/Frequent-sets.raku	1	rakudo	unchecked	0	1.8189	1.87	228960	19512002976	7.08
+Raku/association-rules/Frequent-sets.raku	1	rakupp	unchecked	0	0.6255	0.6	43600	8584827162	7.08
+Raku/association-rules/Frequent-sets.raku	1	mutsu	unchecked	0	1.3651	1.14	98976	14130363503	7.08
+Raku/association-rules/Frequent-sets.raku	1	microraku	failed	2	0.0120	0	2976	30511669	7.08
+Raku/association-rules/Frequent-sets.raku	1	rakupp-exe	unchecked	0	0.6540	0.62	43664	7981499871	7.08
+Raku/association-rules/Frequent-sets.raku	2	rakupp	unchecked	0	0.6295	0.61	43488	8586889282	7.08
+Raku/association-rules/Frequent-sets.raku	2	mutsu	unchecked	0	1.1982	1.15	98400	13994952879	6.67
+Raku/association-rules/Frequent-sets.raku	2	microraku	failed	2	0.0052	0	2976	21995624	6.67
+Raku/association-rules/Frequent-sets.raku	2	rakupp-exe	unchecked	0	0.5762	0.56	43472	7968367993	6.67
+Raku/association-rules/Frequent-sets.raku	2	rakudo	unchecked	0	1.7225	1.85	228816	19702532730	6.67
+Raku/association-rules/Frequent-sets.raku	3	mutsu	unchecked	0	1.1369	1.1	98896	14128679970	6.67
+Raku/association-rules/Frequent-sets.raku	3	microraku	failed	2	0.0062	0	2960	22086846	6.67
+Raku/association-rules/Frequent-sets.raku	3	rakupp-exe	unchecked	0	0.5565	0.54	43488	7965558633	6.78
+Raku/association-rules/Frequent-sets.raku	3	rakudo	unchecked	0	1.7754	1.89	229840	19506008749	6.78
+Raku/association-rules/Frequent-sets.raku	3	rakupp	unchecked	0	0.6230	0.61	43632	8580935358	6.78
+Raku/clustering/Find-clusters.raku	0	rakupp-exe	native	0	3.6015	3.48	413744	637902427	
+Raku/clustering/Find-clusters.raku	1	microraku	failed	2	0.0120	0	2944	30031866	5.56
+Raku/clustering/Find-clusters.raku	1	rakupp-exe	unchecked	0	2.5133	2.28	31264	40863176873	5.44
+Raku/clustering/Find-clusters.raku	1	rakudo	unchecked	0	2.7858	2.87	204368	37029972324	5.44
+Raku/clustering/Find-clusters.raku	1	rakupp	unchecked	0	3.3864	3.36	35648	50204143454	5.24
+Raku/clustering/Find-clusters.raku	1	mutsu	unchecked	0	6.0774	5.88	92960	82479253026	5.38
+Raku/clustering/Find-clusters.raku	2	rakupp-exe	unchecked	0	2.3240	2.15	31408	40814321008	5.27
+Raku/clustering/Find-clusters.raku	2	rakudo	unchecked	0	6.4797	6.56	215824	86446612639	4.93
+Raku/clustering/Find-clusters.raku	2	rakupp	unchecked	0	2.0917	2.08	35888	31528890553	4.77
+Raku/clustering/Find-clusters.raku	2	mutsu	unchecked	0	5.1680	5.15	92368	72470748439	4.55
+Raku/clustering/Find-clusters.raku	2	microraku	failed	2	0.0052	0	2944	21616922	4.55
+Raku/clustering/Find-clusters.raku	3	rakudo	unchecked	0	2.6882	2.77	204832	36811280441	4.55
+Raku/clustering/Find-clusters.raku	3	rakupp	unchecked	0	1.6758	1.66	35808	25295687124	4.55
+Raku/clustering/Find-clusters.raku	3	mutsu	unchecked	0	5.7698	5.75	92352	81957917153	4.16
+Raku/clustering/Find-clusters.raku	3	microraku	failed	2	0.0051	0	2944	21365254	4.16
+Raku/clustering/Find-clusters.raku	3	rakupp-exe	unchecked	0	2.3278	2.15	31472	40820889782	4.16
+Raku/data-ingestion/File-imports.raku	0	rakupp-exe	bundled	0	12.2051	12.16	927280	4505519658	
+Raku/data-ingestion/File-imports.raku	1	rakupp	unchecked	0	0.4369	0.42	38368	6070809177	3.74
+Raku/data-ingestion/File-imports.raku	1	mutsu	unchecked	0	0.8326	0.64	96304	7869285075	3.74
+Raku/data-ingestion/File-imports.raku	1	microraku	failed	2	0.0110	0	2928	29695986	3.74
+Raku/data-ingestion/File-imports.raku	1	rakupp-exe	unchecked	0	0.3303	0.32	34240	4323518755	3.74
+Raku/data-ingestion/File-imports.raku	1	rakudo	unchecked	0	0.8309	0.83	201184	7833328081	3.68
+Raku/data-ingestion/File-imports.raku	2	mutsu	unchecked	0	0.6155	0.6	96192	7601922837	3.68
+Raku/data-ingestion/File-imports.raku	2	microraku	failed	2	0.0052	0	2928	21246278	3.68
+Raku/data-ingestion/File-imports.raku	2	rakupp-exe	unchecked	0	0.3285	0.31	34112	4319411001	3.68
+Raku/data-ingestion/File-imports.raku	2	rakudo	unchecked	0	0.7546	0.82	205088	7766867151	3.68
+Raku/data-ingestion/File-imports.raku	2	rakupp	unchecked	0	0.4292	0.41	38240	6061182161	3.68
+Raku/data-ingestion/File-imports.raku	3	microraku	failed	2	0.0051	0	2928	21314938	3.68
+Raku/data-ingestion/File-imports.raku	3	rakupp-exe	unchecked	0	0.3253	0.31	34192	4316768849	3.68
+Raku/data-ingestion/File-imports.raku	3	rakudo	unchecked	0	0.7394	0.81	198880	7761586814	3.68
+Raku/data-ingestion/File-imports.raku	3	rakupp	unchecked	0	0.4318	0.41	38304	6063865040	3.68
+Raku/data-ingestion/File-imports.raku	3	mutsu	unchecked	0	0.6145	0.6	95920	7598343085	3.68
+Raku/graphs/Grid-graph-shortest-path.raku	0	rakupp-exe	native	0	14.0041	13.98	934736	1671461096	
+Raku/graphs/Grid-graph-shortest-path.raku	1	rakupp-exe	unchecked	0	3.1742	3.16	83712	55347189216	2.85
+Raku/graphs/Grid-graph-shortest-path.raku	1	rakudo	unchecked	0	5.8486	5.89	295472	76441394287	2.79
+Raku/graphs/Grid-graph-shortest-path.raku	1	rakupp	unchecked	0	3.9871	3.97	84032	67967669039	2.72
+Raku/graphs/Grid-graph-shortest-path.raku	1	mutsu	unchecked	0	4.6386	4.55	160000	77564213922	2.58
+Raku/graphs/Grid-graph-shortest-path.raku	1	microraku	failed	2	0.0104	0	2976	29799826	2.58
+Raku/graphs/Grid-graph-shortest-path.raku	2	rakudo	unchecked	0	5.8413	5.88	295568	76421650632	2.70
+Raku/graphs/Grid-graph-shortest-path.raku	2	rakupp	unchecked	0	3.9278	3.91	84144	67956112413	2.64
+Raku/graphs/Grid-graph-shortest-path.raku	2	mutsu	unchecked	0	4.5313	4.52	163664	77479479736	2.75
+Raku/graphs/Grid-graph-shortest-path.raku	2	microraku	failed	2	0.0056	0	2976	21869841	2.75
+Raku/graphs/Grid-graph-shortest-path.raku	2	rakupp-exe	unchecked	0	3.2029	3.19	83632	55361740221	2.75
+Raku/graphs/Grid-graph-shortest-path.raku	3	rakupp	unchecked	0	3.9756	3.96	81504	67957407156	2.69
+Raku/graphs/Grid-graph-shortest-path.raku	3	mutsu	unchecked	0	4.5132	4.49	160096	77397872593	2.63
+Raku/graphs/Grid-graph-shortest-path.raku	3	microraku	failed	2	0.0052	0	2976	21926352	2.63
+Raku/graphs/Grid-graph-shortest-path.raku	3	rakupp-exe	unchecked	0	3.1302	3.12	83632	55344067639	2.58
+Raku/graphs/Grid-graph-shortest-path.raku	3	rakudo	unchecked	0	5.9090	5.95	299312	77121571242	2.54
+Raku/number-theory/Brute-force-expressions-search.raku	0	rakupp-exe	bundled	0	0.4549	0.43	161840	64415876	
+Raku/number-theory/Brute-force-expressions-search.raku	1	mutsu	unchecked	0	0.4444	0.28	56208	3777119255	2.60
+Raku/number-theory/Brute-force-expressions-search.raku	1	microraku	failed	2	0.0124	0	3968	36345741	2.60
+Raku/number-theory/Brute-force-expressions-search.raku	1	rakupp-exe	unchecked	0	0.1555	0.14	40208	2176432652	2.60
+Raku/number-theory/Brute-force-expressions-search.raku	1	rakudo	unchecked	0	27.1903	27.55	1343888	274924705295	2.54
+Raku/number-theory/Brute-force-expressions-search.raku	1	rakupp	unchecked	0	0.1555	0.14	42304	2196805120	2.54
+Raku/number-theory/Brute-force-expressions-search.raku	2	microraku	failed	2	0.0058	0	3984	24384301	2.54
+Raku/number-theory/Brute-force-expressions-search.raku	2	rakupp-exe	unchecked	0	0.1520	0.14	40464	2203509739	2.54
+Raku/number-theory/Brute-force-expressions-search.raku	2	rakudo	unchecked	0	24.7767	25.18	912784	235741867466	2.15
+Raku/number-theory/Brute-force-expressions-search.raku	2	rakupp	unchecked	0	0.1608	0.15	43008	2300512621	2.15
+Raku/number-theory/Brute-force-expressions-search.raku	2	mutsu	unchecked	0	0.2756	0.26	56640	3758127719	2.15
+Raku/number-theory/Brute-force-expressions-search.raku	3	rakupp-exe	unchecked	0	0.1522	0.14	40272	2178227488	2.15
+Raku/number-theory/Brute-force-expressions-search.raku	3	rakudo	unchecked	0	25.8002	26.06	913184	236512741345	2.04
+Raku/number-theory/Brute-force-expressions-search.raku	3	rakupp	unchecked	0	0.1649	0.15	44448	2397207593	2.04
+Raku/number-theory/Brute-force-expressions-search.raku	3	mutsu	unchecked	0	0.2758	0.26	56704	3686993342	2.04
+Raku/number-theory/Brute-force-expressions-search.raku	3	microraku	failed	2	0.0056	0	3984	24260280	2.04
+Raku/numeric-word-forms/Armenian-number-parsing.raku	0	rakupp-exe	native	0	11.3948	11.24	842704	1244383884	
+Raku/numeric-word-forms/Armenian-number-parsing.raku	1	rakudo	same	0	2.1103	2.21	412144	33563835565	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	1	rakupp	same	0	0.1856	0.18	30544	3150655845	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	1	mutsu	same	0	0.2570	0.17	114112	2626279685	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	1	microraku	failed	2	0.0059	0	3008	22608181	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	1	rakupp-exe	same	0	0.1548	0.14	26464	2659051218	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	2	rakupp	same	0	0.1864	0.17	30576	3137161990	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	2	mutsu	same	0	0.1796	0.16	115312	2649558767	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	2	microraku	failed	2	0.0052	0	3008	22169207	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	2	rakupp-exe	same	0	0.1564	0.15	26352	2658563501	2.51
+Raku/numeric-word-forms/Armenian-number-parsing.raku	2	rakudo	same	0	2.1106	2.22	416832	33466799840	2.47
+Raku/numeric-word-forms/Armenian-number-parsing.raku	3	mutsu	same	0	0.1790	0.16	117392	2636211367	2.47
+Raku/numeric-word-forms/Armenian-number-parsing.raku	3	microraku	failed	2	0.0052	0	3024	22118787	2.47
+Raku/numeric-word-forms/Armenian-number-parsing.raku	3	rakupp-exe	same	0	0.1574	0.15	26384	2658374120	2.47
+Raku/numeric-word-forms/Armenian-number-parsing.raku	3	rakudo	same	0	2.0338	2.14	428576	31230231182	2.47
+Raku/numeric-word-forms/Armenian-number-parsing.raku	3	rakupp	same	0	0.1882	0.18	30624	3149507843	2.47
+Raku/numerical-integration/1D-integrals.raku	0	rakupp-exe	bundled	0	25.6814	25.64	1620512	4642577333	
+Raku/numerical-integration/1D-integrals.raku	1	microraku	failed	2	0.0147	0	5600	46540794	2.34
+Raku/numerical-integration/1D-integrals.raku	1	rakupp-exe	unchecked	0	0.8737	0.86	49664	10994654851	2.34
+Raku/numerical-integration/1D-integrals.raku	1	rakudo	unchecked	0	3.9358	4.08	242640	38861529093	2.31
+Raku/numerical-integration/1D-integrals.raku	1	rakupp	unchecked	0	1.4174	1.39	42672	16764670145	2.31
+Raku/numerical-integration/1D-integrals.raku	1	mutsu	unchecked	0	1.9551	1.77	106832	20792515796	2.21
+Raku/numerical-integration/1D-integrals.raku	2	rakupp-exe	unchecked	0	0.8734	0.86	49728	10992927403	2.21
+Raku/numerical-integration/1D-integrals.raku	2	rakudo	unchecked	0	3.8431	4.07	240816	38784146913	2.27
+Raku/numerical-integration/1D-integrals.raku	2	rakupp	unchecked	0	1.4120	1.4	42512	16754559531	2.27
+Raku/numerical-integration/1D-integrals.raku	2	mutsu	unchecked	0	1.7662	1.75	107056	20514856867	2.27
+Raku/numerical-integration/1D-integrals.raku	2	microraku	failed	2	0.0059	0	5600	30185707	2.27
+Raku/numerical-integration/1D-integrals.raku	3	rakudo	unchecked	0	3.9078	4.12	242224	39340437520	2.25
+Raku/numerical-integration/1D-integrals.raku	3	rakupp	unchecked	0	1.4118	1.4	42544	16757864051	2.25
+Raku/numerical-integration/1D-integrals.raku	3	mutsu	unchecked	0	1.7379	1.72	107136	20511655588	2.23
+Raku/numerical-integration/1D-integrals.raku	3	microraku	failed	2	0.0059	0	5600	30171975	2.23
+Raku/numerical-integration/1D-integrals.raku	3	rakupp-exe	unchecked	0	0.8754	0.86	49680	10992582745	2.23
+Raku/numerical-integration/nD-integrals.raku	0	rakupp-exe	bundled	0	25.6475	25.63	1613424	4643214238	
+Raku/numerical-integration/nD-integrals.raku	1	rakupp	unchecked	0	0.3167	0.3	39360	4153590151	2.15
+Raku/numerical-integration/nD-integrals.raku	1	mutsu	unchecked	0	0.6655	0.49	99088	5993334749	2.15
+Raku/numerical-integration/nD-integrals.raku	1	microraku	failed	2	0.0109	0	3168	33149222	2.15
+Raku/numerical-integration/nD-integrals.raku	1	rakupp-exe	unchecked	0	0.2220	0.21	42144	3114282721	2.15
+Raku/numerical-integration/nD-integrals.raku	1	rakudo	unchecked	0	1.1135	1.21	224352	14638952997	2.15
+Raku/numerical-integration/nD-integrals.raku	2	mutsu	unchecked	0	0.5214	0.51	101040	6547829813	2.15
+Raku/numerical-integration/nD-integrals.raku	2	microraku	failed	2	0.0053	0	3168	24973634	2.15
+Raku/numerical-integration/nD-integrals.raku	2	rakupp-exe	unchecked	0	0.1973	0.18	41840	2664364772	2.15
+Raku/numerical-integration/nD-integrals.raku	2	rakudo	unchecked	0	1.1953	1.38	229664	16992472064	2.15
+Raku/numerical-integration/nD-integrals.raku	2	rakupp	unchecked	0	0.2899	0.28	39328	3942525980	2.15
+Raku/numerical-integration/nD-integrals.raku	3	microraku	failed	2	0.0054	0	3168	24824314	2.15
+Raku/numerical-integration/nD-integrals.raku	3	rakupp-exe	unchecked	0	0.2205	0.21	42128	3029985302	2.14
+Raku/numerical-integration/nD-integrals.raku	3	rakudo	unchecked	0	1.0248	1.21	226320	14732549529	2.14
+Raku/numerical-integration/nD-integrals.raku	3	rakupp	unchecked	0	0.3025	0.29	39344	4037913639	2.14
+Raku/numerical-integration/nD-integrals.raku	3	mutsu	unchecked	0	0.4700	0.46	99264	5831936562	2.14
+Raku/parsers/Geographic-names.raku	0	rakupp-exe	native	0	9.0844	9.04	788960	3690129843	
+Raku/parsers/Geographic-names.raku	1	rakupp-exe	same	0	0.1514	0.13	66704	2381464019	2.20
+Raku/parsers/Geographic-names.raku	1	rakudo	same	0	0.4015	0.44	239952	5994848977	2.20
+Raku/parsers/Geographic-names.raku	1	rakupp	same	0	0.1969	0.19	66512	3146679530	2.20
+Raku/parsers/Geographic-names.raku	1	mutsu	failed	1	0.2367	0.2	110160	3564219749	2.20
+Raku/parsers/Geographic-names.raku	1	microraku	failed	2	0.0052	0	2992	21964643	2.20
+Raku/parsers/Geographic-names.raku	2	rakudo	same	0	0.3975	0.45	244176	5930253623	2.20
+Raku/parsers/Geographic-names.raku	2	rakupp	same	0	0.1983	0.19	66496	3132074207	2.20
+Raku/parsers/Geographic-names.raku	2	mutsu	failed	1	0.2012	0.19	110864	3513770428	2.20
+Raku/parsers/Geographic-names.raku	2	microraku	failed	2	0.0052	0	2992	21565295	2.20
+Raku/parsers/Geographic-names.raku	2	rakupp-exe	same	0	0.1543	0.13	66656	2382483667	2.20
+Raku/parsers/Geographic-names.raku	3	rakupp	same	0	0.1973	0.19	66368	3143748527	2.20
+Raku/parsers/Geographic-names.raku	3	mutsu	failed	1	0.2030	0.19	110400	3538954177	2.18
+Raku/parsers/Geographic-names.raku	3	microraku	failed	2	0.0052	0	2992	21875394	2.18
+Raku/parsers/Geographic-names.raku	3	rakupp-exe	same	0	0.1494	0.13	66608	2382395881	2.18
+Raku/parsers/Geographic-names.raku	3	rakudo	same	0	0.4033	0.44	240752	6012737367	2.18
+Raku/prefix-trees/Trie-creation-native.raku	0	rakupp-exe	bundled	0	2.4515	2.48	322672	352850270	
+Raku/prefix-trees/Trie-creation-native.raku	1	mutsu	unchecked	0	1.0144	0.99	272112	16890726678	2.17
+Raku/prefix-trees/Trie-creation-native.raku	1	microraku	failed	2	0.0100	0	5712	40338816	2.17
+Raku/prefix-trees/Trie-creation-native.raku	1	rakupp-exe	unchecked	0	1.2663	1.09	170704	18631302175	2.15
+Raku/prefix-trees/Trie-creation-native.raku	1	rakudo	unchecked	0	1.4044	1.46	402816	20491080729	2.15
+Raku/prefix-trees/Trie-creation-native.raku	1	rakupp	unchecked	0	1.1269	1.1	173504	19263989479	2.15
+Raku/prefix-trees/Trie-creation-native.raku	2	microraku	failed	2	0.0060	0	5776	32454119	2.15
+Raku/prefix-trees/Trie-creation-native.raku	2	rakupp-exe	unchecked	0	1.2789	1.11	170720	18627213610	2.15
+Raku/prefix-trees/Trie-creation-native.raku	2	rakudo	unchecked	0	1.3848	1.43	405088	20366824945	2.14
+Raku/prefix-trees/Trie-creation-native.raku	2	rakupp	unchecked	0	1.1138	1.1	173504	19254030185	2.14
+Raku/prefix-trees/Trie-creation-native.raku	2	mutsu	unchecked	0	1.0014	0.98	272048	16881533414	2.14
+Raku/prefix-trees/Trie-creation-native.raku	3	rakupp-exe	unchecked	0	1.2650	1.09	170800	18618279473	2.14
+Raku/prefix-trees/Trie-creation-native.raku	3	rakudo	unchecked	0	1.3882	1.43	404816	20365038888	2.05
+Raku/prefix-trees/Trie-creation-native.raku	3	rakupp	unchecked	0	1.1384	1.12	173680	19271421260	2.05
+Raku/prefix-trees/Trie-creation-native.raku	3	mutsu	unchecked	0	1.0030	0.98	272032	16888511294	2.05
+Raku/prefix-trees/Trie-creation-native.raku	3	microraku	failed	2	0.0060	0	5824	32417225	2.05
+Raku/prefix-trees/Trie-creation.raku	0	rakupp-exe	bundled	0	5.8799	5.96	534128	1016573251	
+Raku/prefix-trees/Trie-creation.raku	1	rakudo	unchecked	0	11.9581	12.03	649408	133032687502	2.04
+Raku/prefix-trees/Trie-creation.raku	1	rakupp	unchecked	0	9.5581	9.54	757808	135216530758	2.04
+Raku/prefix-trees/Trie-creation.raku	1	mutsu	unchecked	0	15.1472	15.13	729504	205545330934	1.96
+Raku/prefix-trees/Trie-creation.raku	1	microraku	failed	2	0.0060	0	5808	32410635	1.96
+Raku/prefix-trees/Trie-creation.raku	1	rakupp-exe	unchecked	0	2.1761	2.16	152144	31938049257	1.96
+Raku/prefix-trees/Trie-creation.raku	2	rakupp	unchecked	0	9.5364	9.52	757760	135221344102	1.89
+Raku/prefix-trees/Trie-creation.raku	2	mutsu	unchecked	0	15.1736	15.15	729408	205534897566	1.84
+Raku/prefix-trees/Trie-creation.raku	2	microraku	failed	2	0.0060	0	5744	32114362	1.84
+Raku/prefix-trees/Trie-creation.raku	2	rakupp-exe	unchecked	0	2.1750	2.16	152144	31938012946	1.85
+Raku/prefix-trees/Trie-creation.raku	2	rakudo	unchecked	0	11.9930	12.07	639312	132828770266	1.96
+Raku/prefix-trees/Trie-creation.raku	3	mutsu	unchecked	0	15.1770	15.15	729040	205551111738	2.04
+Raku/prefix-trees/Trie-creation.raku	3	microraku	failed	2	0.0060	0	5808	32596960	2.04
+Raku/prefix-trees/Trie-creation.raku	3	rakupp-exe	unchecked	0	2.1649	2.15	152192	31937149200	2.04
+Raku/prefix-trees/Trie-creation.raku	3	rakudo	unchecked	0	11.8953	11.97	646848	133052617969	2.10
+Raku/prefix-trees/Trie-creation.raku	3	rakupp	unchecked	0	9.5762	9.55	757744	135225091402	2.55
+Raku/quantile-regression/Quantile-regression-fittings.raku	0	rakupp-exe	native	0	21.8791	21.91	1574688	6489551596	
+Raku/quantile-regression/Quantile-regression-fittings.raku	1	microraku	failed	2	0.0113	0	3152	31224340	2.23
+Raku/quantile-regression/Quantile-regression-fittings.raku	1	rakupp-exe	unchecked	0	1.5787	1.56	139824	26117500281	2.23
+Raku/quantile-regression/Quantile-regression-fittings.raku	1	rakudo	unchecked	0	5.2360	5.31	386528	68121494101	2.13
+Raku/quantile-regression/Quantile-regression-fittings.raku	1	rakupp	unchecked	0	1.7514	1.73	139648	28414451706	2.13
+Raku/quantile-regression/Quantile-regression-fittings.raku	1	mutsu	unchecked	0	2.5295	2.34	227152	37029247675	2.04
+Raku/quantile-regression/Quantile-regression-fittings.raku	2	rakupp-exe	unchecked	0	1.5774	1.56	139776	26121052683	2.04
+Raku/quantile-regression/Quantile-regression-fittings.raku	2	rakudo	unchecked	0	5.1337	5.28	385824	67927097004	2.03
+Raku/quantile-regression/Quantile-regression-fittings.raku	2	rakupp	unchecked	0	1.7338	1.72	139616	28396148846	1.95
+Raku/quantile-regression/Quantile-regression-fittings.raku	2	mutsu	unchecked	0	2.2910	2.28	227024	36396478702	1.95
+Raku/quantile-regression/Quantile-regression-fittings.raku	2	microraku	failed	2	0.0054	0	3152	22840318	1.95
+Raku/quantile-regression/Quantile-regression-fittings.raku	3	rakudo	unchecked	0	5.1675	5.31	387616	67892957000	1.87
+Raku/quantile-regression/Quantile-regression-fittings.raku	3	rakupp	unchecked	0	1.7319	1.72	139760	28366260067	1.87
+Raku/quantile-regression/Quantile-regression-fittings.raku	3	mutsu	unchecked	0	2.2892	2.27	226016	36397641482	1.80
+Raku/quantile-regression/Quantile-regression-fittings.raku	3	microraku	failed	2	0.0053	0	3152	22832028	1.80
+Raku/quantile-regression/Quantile-regression-fittings.raku	3	rakupp-exe	unchecked	0	1.5693	1.55	139776	26112775383	1.80
+Raku/recommender-systems/Classification.raku	0	rakupp-exe	bundled	0	22.8967	22.87	1576064	4546737006	
+Raku/recommender-systems/Classification.raku	1	rakupp	unchecked	0	1.6957	1.67	43696	35440941854	1.85
+Raku/recommender-systems/Classification.raku	1	mutsu	unchecked	0	3.3268	3.15	113760	52099536926	1.86
+Raku/recommender-systems/Classification.raku	1	microraku	failed	2	0.0104	0	3056	30419879	1.86
+Raku/recommender-systems/Classification.raku	1	rakupp-exe	unchecked	0	1.6393	1.62	43200	34488824616	1.86
+Raku/recommender-systems/Classification.raku	1	rakudo	unchecked	0	4.6852	4.73	283328	72226397059	1.87
+Raku/recommender-systems/Classification.raku	2	mutsu	unchecked	0	3.0856	3.07	114096	51561970900	1.80
+Raku/recommender-systems/Classification.raku	2	microraku	failed	2	0.0052	0	3056	22653115	1.80
+Raku/recommender-systems/Classification.raku	2	rakupp-exe	unchecked	0	1.6342	1.62	43040	34605785099	1.80
+Raku/recommender-systems/Classification.raku	2	rakudo	unchecked	0	4.6447	4.77	285872	72583550698	1.89
+Raku/recommender-systems/Classification.raku	2	rakupp	unchecked	0	1.6887	1.67	44160	35242642306	1.89
+Raku/recommender-systems/Classification.raku	3	microraku	failed	2	0.0054	0	3056	22606462	1.89
+Raku/recommender-systems/Classification.raku	3	rakupp-exe	unchecked	0	1.6389	1.62	43264	34431460350	1.90
+Raku/recommender-systems/Classification.raku	3	rakudo	unchecked	0	4.6021	4.73	281824	72403953219	1.91
+Raku/recommender-systems/Classification.raku	3	rakupp	unchecked	0	1.6972	1.68	43600	35302879365	1.91
+Raku/recommender-systems/Classification.raku	3	mutsu	unchecked	0	3.0554	3.04	114048	51197308174	1.84
+Raku/stoichiometry/Balance-chemical-equations.raku	0	rakupp-exe	bundled	0	6.3742	6.41	572832	1349334956	
+Raku/stoichiometry/Balance-chemical-equations.raku	1	rakupp-exe	unchecked	0	0.0353	0.02	23296	435805060	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	1	rakudo	unchecked	0	0.2739	0.34	184000	4392604273	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	1	rakupp	unchecked	0	0.0451	0.03	26560	589241107	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	1	mutsu	unchecked	0	0.1191	0.09	130512	1290519127	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	1	microraku	failed	2	0.0051	0	2928	21269973	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	2	rakudo	unchecked	0	0.2646	0.33	182048	4375845040	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	2	rakupp	unchecked	0	0.0447	0.03	26512	584654257	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	2	mutsu	unchecked	0	0.1052	0.09	130400	1262918534	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	2	microraku	failed	2	0.0051	0	2928	21100088	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	2	rakupp-exe	unchecked	0	0.0341	0.02	23360	435488390	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	3	rakupp	unchecked	0	0.0453	0.03	26592	590771083	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	3	mutsu	unchecked	0	0.1033	0.09	130368	1277867289	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	3	microraku	failed	2	0.0050	0	2928	21185320	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	3	rakupp-exe	unchecked	0	0.0341	0.02	23456	435353906	1.85
+Raku/stoichiometry/Balance-chemical-equations.raku	3	rakudo	unchecked	0	0.2651	0.34	186688	4394926072	1.86
+# finished=2026-12-27T17:02:10Z
