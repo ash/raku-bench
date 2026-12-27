@@ -145,8 +145,12 @@ sub compile-one(%e, %s, Str $file --> List) {
     ($mode eq 'bundle' ?? 'bundled' !! $mode), %r
 }
 
-# mutsu's benchmarks print how long their timed part took: never an answer
-sub answer(Str $out) { $out.lines.grep({ !.starts-with('bench-section-seconds:') }).join("\n") }
+# How long a program says it took is never an answer: a line of its own in
+# mutsu's benchmarks, `wall=347ms` at the end of one in Raku++'s parmap. Two runs
+# that took the same number of milliseconds made that look like a fixed answer.
+sub answer(Str $out) {
+    $out.lines.grep({ !.starts-with('bench-section-seconds:') }).join("\n").subst(/<|w> 'wall=' \d+ 'ms'/, 'wall=', :g)
+}
 
 my regex number { '-'? \d+ [ '.' \d+ ]? [ <[eE]> <[+-]>? \d+ ]? }
 
