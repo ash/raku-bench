@@ -1,0 +1,784 @@
+# format=2
+# suite=mutsu-kernels
+# title=mutsu kernels (home turf of mutsu)
+# check=output
+# commit=584f3292a6
+# overhead=0.0043
+# machine=mac-m4
+# system=Darwin 25.6.0 arm64
+# hardware=Apple M4, 10 cores, 16 GB
+# note=The machine was quiet (load 2 to 4), so the seconds can be read too. It was busy on 2026-12-21, so compare the seconds of the two days only as "times Rakudo".
+# bench=a434603
+# rounds=3
+# engine rakudo=Welcome to Rakudo™ v2026.11., checkout at cf806368ad [ee816d12f494]
+# engine rakupp=Raku++ 5.13.0-66-g8cd3d121 (2026-12-27) arm64-darwin, checkout at 8cd3d121 [6050dbf1a12b]
+# engine mutsu=mutsu 2.1.0, checkout at 584f3292a6 [b5fe62b58362]
+# engine microraku=no --version [b74fe646b94e]
+# engine rakupp-exe=Raku++ 5.13.0-66-g8cd3d121 (2026-12-27) arm64-darwin, checkout at 8cd3d121, compiling with --exe [6050dbf1a12b]
+# program benchmarks/array-ops.raku=d3724f585482
+# program benchmarks/bench-array.raku=5d31315986eb
+# program benchmarks/bench-class.raku=949b517b1470
+# program benchmarks/bench-ctor.raku=52f9c883f232
+# program benchmarks/bench-fib.raku=9fa310055674
+# program benchmarks/bench-grammar-json-tiny.raku=d369ba3064ed
+# program benchmarks/bench-grammar-parse-big.raku=25fd49ead463
+# program benchmarks/bench-grammar-parse-deep.raku=0e543c5ecf02
+# program benchmarks/bench-grammar-parse.raku=62c9ffe251ea
+# program benchmarks/bench-hash.raku=22729b76b4bb
+# program benchmarks/bench-index-read.raku=8415360185a3
+# program benchmarks/bench-index-store.raku=f7ef674ed3bb
+# program benchmarks/bench-json-fast-decode.raku=1b2f4b1fd10f
+# program benchmarks/bench-json-fast-encode.raku=e4d30a294dd4
+# program benchmarks/bench-json-fast-spdx.raku=60c76677a850
+# program benchmarks/bench-json-fast.raku=ec04decb0ab0
+# program benchmarks/bench-mandelbrot.raku=4cff00a5b3cc
+# program benchmarks/bench-multi-dispatch.raku=2b9e03df7341
+# program benchmarks/bench-nqp-hot-paths.raku=eb7a81773c5e
+# program benchmarks/bench-regex-assertion.raku=fe011179da57
+# program benchmarks/bench-regex-capture.raku=a8b693ead4d2
+# program benchmarks/bench-regex-global.raku=ae953a8b0d3d
+# program benchmarks/bench-regex-long-subject.raku=2fb013352374
+# program benchmarks/bench-regex-match.raku=1deb9c21523a
+# program benchmarks/bench-regex-scan-walk.raku=c81d7cb21167
+# program benchmarks/bench-regex-split-subst.raku=21d25aab72ec
+# program benchmarks/bench-ripemd-rounds.raku=2da0bbc86b82
+# program benchmarks/bench-startup.raku=c38aa9830fd3
+# program benchmarks/bench-string.raku=c2e510cd9c23
+# program benchmarks/bench-tak.raku=90df39f95536
+# program benchmarks/bench-threads-serial.raku=a3e8ee9cec3d
+# program benchmarks/bench-threads.raku=0af03f2506a0
+# program benchmarks/bench-yaml-parse-big.raku=c8b9d5c6b5cf
+# program benchmarks/bench-yaml-parse.raku=a50674f17516
+# program benchmarks/debug-guard.raku=91223965def2
+# program benchmarks/fib.raku=5c063af252e6
+# program benchmarks/hash-access.raku=2f7e497935e5
+# program benchmarks/int-arith.raku=a78533e97365
+# program benchmarks/method-call.raku=1d8a74d30fd2
+# program benchmarks/num-arith.raku=039813a5e54d
+# program benchmarks/poly-call.raku=428582a4d6d6
+# program benchmarks/string-concat-mixed.raku=0db690bae5a9
+# program benchmarks/string-concat.raku=ad2650f71e4e
+# program benchmarks/time-parts.raku=7e00f7d8429b
+# program benchmarks/word-count.raku=fafe968ccf4a
+program	round	engine	verdict	exit	wall	cpu	kib	instructions	load
+benchmarks/array-ops.raku	0	rakupp-exe	native	0	1.3192	1.13	236736	40702580	
+benchmarks/array-ops.raku	1	rakudo	same	0	0.2078	0.22	160896	3326446862	2.44
+benchmarks/array-ops.raku	1	rakupp	same	0	0.0398	0.03	14080	920618896	2.44
+benchmarks/array-ops.raku	1	mutsu	same	0	0.0267	0.01	40768	485800787	2.44
+benchmarks/array-ops.raku	1	microraku	failed	2	0.5537	0.54	50320	9312433202	2.44
+benchmarks/array-ops.raku	1	rakupp-exe	same	0	0.0245	0.02	8224	546186010	2.44
+benchmarks/array-ops.raku	2	rakupp	same	0	0.0399	0.03	14000	920394664	2.44
+benchmarks/array-ops.raku	2	mutsu	same	0	0.0277	0.02	40752	485471587	2.44
+benchmarks/array-ops.raku	2	microraku	failed	2	0.5598	0.55	50272	9314178627	2.44
+benchmarks/array-ops.raku	2	rakupp-exe	same	0	0.0243	0.01	8320	546340922	2.44
+benchmarks/array-ops.raku	2	rakudo	same	0	0.2038	0.22	161232	3308675500	2.44
+benchmarks/array-ops.raku	3	mutsu	same	0	0.0271	0.02	40736	485513724	2.44
+benchmarks/array-ops.raku	3	microraku	failed	2	0.5535	0.54	50240	9287516748	2.41
+benchmarks/array-ops.raku	3	rakupp-exe	same	0	0.0251	0.02	8224	546394200	2.41
+benchmarks/array-ops.raku	3	rakudo	same	0	0.2006	0.21	160832	3305103067	2.41
+benchmarks/array-ops.raku	3	rakupp	same	0	0.0405	0.03	14016	920584233	2.41
+benchmarks/bench-array.raku	0	rakupp-exe	native	0	0.8632	0.97	239424	40150350	
+benchmarks/bench-array.raku	1	microraku	same	0	0.8085	0.79	60128	13454291192	2.41
+benchmarks/bench-array.raku	1	rakupp-exe	same	0	0.0096	0	10800	127250540	2.41
+benchmarks/bench-array.raku	1	rakudo	same	0	0.1810	0.2	167440	3122340483	2.41
+benchmarks/bench-array.raku	1	rakupp	same	0	0.0109	0	16176	147051547	2.41
+benchmarks/bench-array.raku	1	mutsu	same	0	0.0126	0	42224	97618652	2.41
+benchmarks/bench-array.raku	2	rakupp-exe	same	0	0.0095	0	10880	127238641	2.41
+benchmarks/bench-array.raku	2	rakudo	same	0	0.1832	0.21	167392	3118096833	2.41
+benchmarks/bench-array.raku	2	rakupp	same	0	0.0111	0	16256	147454076	2.41
+benchmarks/bench-array.raku	2	mutsu	same	0	0.0121	0	42272	93609042	2.41
+benchmarks/bench-array.raku	2	microraku	same	0	0.8100	0.79	60096	13486212632	2.41
+benchmarks/bench-array.raku	3	rakudo	same	0	0.1837	0.21	161680	3198003787	2.41
+benchmarks/bench-array.raku	3	rakupp	same	0	0.0110	0	16240	147319479	2.41
+benchmarks/bench-array.raku	3	mutsu	same	0	0.0119	0	42256	93156712	2.41
+benchmarks/bench-array.raku	3	microraku	same	0	0.8074	0.79	60112	13420152938	2.53
+benchmarks/bench-array.raku	3	rakupp-exe	same	0	0.0096	0	10880	127213641	2.53
+benchmarks/bench-class.raku	0	rakupp-exe	native	0	1.1192	1.21	261136	44032054	
+benchmarks/bench-class.raku	1	rakupp	same	0	0.0200	0.01	15536	265433129	2.53
+benchmarks/bench-class.raku	1	mutsu	same	0	0.0254	0.01	46208	368314900	2.53
+benchmarks/bench-class.raku	1	microraku	same	0	0.2928	0.28	31792	5060034574	2.53
+benchmarks/bench-class.raku	1	rakupp-exe	same	0	0.0128	0	9440	184636607	2.53
+benchmarks/bench-class.raku	1	rakudo	same	0	0.1758	0.22	174592	2988647274	2.53
+benchmarks/bench-class.raku	2	mutsu	same	0	0.0230	0.01	46208	357016952	2.53
+benchmarks/bench-class.raku	2	microraku	same	0	0.3037	0.29	31856	5063228527	2.53
+benchmarks/bench-class.raku	2	rakupp-exe	same	0	0.0127	0	9360	184773779	2.53
+benchmarks/bench-class.raku	2	rakudo	same	0	0.1783	0.22	175632	2976741044	2.53
+benchmarks/bench-class.raku	2	rakupp	same	0	0.0167	0.01	15648	265049117	2.53
+benchmarks/bench-class.raku	3	microraku	same	0	0.2928	0.28	31792	5055401810	2.53
+benchmarks/bench-class.raku	3	rakupp-exe	same	0	0.0129	0	9376	184955049	2.53
+benchmarks/bench-class.raku	3	rakudo	same	0	0.1796	0.23	175792	3033636871	2.53
+benchmarks/bench-class.raku	3	rakupp	same	0	0.0165	0.01	15664	264970387	2.53
+benchmarks/bench-class.raku	3	mutsu	same	0	0.0231	0.01	46224	357251917	2.57
+benchmarks/bench-ctor.raku	0	rakupp-exe	native	0	1.1466	1.25	261664	56664959	
+benchmarks/bench-ctor.raku	1	rakupp-exe	same	0	0.0366	0.03	8880	591737639	2.57
+benchmarks/bench-ctor.raku	1	rakudo	same	0	0.2252	0.29	181744	3499133373	2.57
+benchmarks/bench-ctor.raku	1	rakupp	same	0	0.0565	0.04	15904	835550487	2.57
+benchmarks/bench-ctor.raku	1	mutsu	same	0	0.0430	0.03	46448	562716929	2.57
+benchmarks/bench-ctor.raku	1	microraku	failed	2	0.0058	0	7808	32111737	2.57
+benchmarks/bench-ctor.raku	2	rakudo	same	0	0.2202	0.28	183008	3543648971	2.57
+benchmarks/bench-ctor.raku	2	rakupp	same	0	0.0543	0.04	15840	833512190	2.57
+benchmarks/bench-ctor.raku	2	mutsu	same	0	0.0415	0.03	46432	559841171	2.57
+benchmarks/bench-ctor.raku	2	microraku	failed	2	0.0057	0	7824	31653048	2.57
+benchmarks/bench-ctor.raku	2	rakupp-exe	same	0	0.0353	0.03	8928	592045864	2.57
+benchmarks/bench-ctor.raku	3	rakupp	same	0	0.0544	0.04	15920	833265911	2.57
+benchmarks/bench-ctor.raku	3	mutsu	same	0	0.0411	0.03	46416	560240060	2.57
+benchmarks/bench-ctor.raku	3	microraku	failed	2	0.0057	0	7808	31946464	2.57
+benchmarks/bench-ctor.raku	3	rakupp-exe	same	0	0.0359	0.03	8928	592304232	2.57
+benchmarks/bench-ctor.raku	3	rakudo	same	0	0.2158	0.28	182256	3500653895	2.57
+benchmarks/bench-fib.raku	0	rakupp-exe	native	0	0.7586	0.86	230800	38986050	
+benchmarks/bench-fib.raku	1	mutsu	same	0	0.0261	0.01	39168	251978591	2.61
+benchmarks/bench-fib.raku	1	microraku	failed	2	0.4671	0.46	27712	8015209978	2.61
+benchmarks/bench-fib.raku	1	rakupp-exe	same	0	0.0120	0	6720	157470109	2.61
+benchmarks/bench-fib.raku	1	rakudo	same	0	0.5091	0.53	154192	9029181040	2.61
+benchmarks/bench-fib.raku	1	rakupp	same	0	0.0355	0.03	12560	742482781	2.61
+benchmarks/bench-fib.raku	2	microraku	failed	2	0.4597	0.45	27680	8004272141	2.61
+benchmarks/bench-fib.raku	2	rakupp-exe	same	0	0.0121	0	6736	157197226	2.61
+benchmarks/bench-fib.raku	2	rakudo	same	0	0.5071	0.52	154288	9027289267	2.61
+benchmarks/bench-fib.raku	2	rakupp	same	0	0.0350	0.03	12544	742517885	2.61
+benchmarks/bench-fib.raku	2	mutsu	same	0	0.0216	0.01	39152	251167389	2.61
+benchmarks/bench-fib.raku	3	rakupp-exe	same	0	0.0118	0	6672	157163823	2.61
+benchmarks/bench-fib.raku	3	rakudo	same	0	0.5064	0.52	154224	9025592244	2.61
+benchmarks/bench-fib.raku	3	rakupp	same	0	0.0361	0.03	12560	742479277	2.61
+benchmarks/bench-fib.raku	3	mutsu	same	0	0.0214	0.01	39152	251323227	2.61
+benchmarks/bench-fib.raku	3	microraku	failed	2	0.4634	0.45	27712	8036553541	2.61
+benchmarks/bench-grammar-json-tiny.raku	0	rakupp-exe	native	0	0.9422	1.05	244864	65122400	
+benchmarks/bench-grammar-json-tiny.raku	1	rakudo	same	0	0.2859	0.33	192160	4720967730	2.64
+benchmarks/bench-grammar-json-tiny.raku	1	rakupp	same	0	0.0211	0.01	26272	338277903	2.64
+benchmarks/bench-grammar-json-tiny.raku	1	mutsu	same	0	0.0373	0.02	54864	416865302	2.64
+benchmarks/bench-grammar-json-tiny.raku	1	microraku	failed	2	0.0049	0	3072	22443010	2.64
+benchmarks/bench-grammar-json-tiny.raku	1	rakupp-exe	same	0	0.0195	0.01	19760	314336691	2.64
+benchmarks/bench-grammar-json-tiny.raku	2	rakupp	same	0	0.0202	0.01	26160	337512896	2.64
+benchmarks/bench-grammar-json-tiny.raku	2	mutsu	same	0	0.0303	0.02	54880	396228172	2.64
+benchmarks/bench-grammar-json-tiny.raku	2	microraku	failed	2	0.0050	0	3072	22366010	2.64
+benchmarks/bench-grammar-json-tiny.raku	2	rakupp-exe	same	0	0.0189	0.01	19824	314978486	2.64
+benchmarks/bench-grammar-json-tiny.raku	2	rakudo	same	0	0.2822	0.33	192384	4717616804	2.64
+benchmarks/bench-grammar-json-tiny.raku	3	mutsu	same	0	0.0309	0.02	54880	396454437	2.64
+benchmarks/bench-grammar-json-tiny.raku	3	microraku	failed	2	0.0053	0	3072	22409348	2.64
+benchmarks/bench-grammar-json-tiny.raku	3	rakupp-exe	same	0	0.0192	0.01	19728	314779647	2.64
+benchmarks/bench-grammar-json-tiny.raku	3	rakudo	same	0	0.2889	0.34	193280	4715870249	2.64
+benchmarks/bench-grammar-json-tiny.raku	3	rakupp	same	0	0.0210	0.01	26224	337129194	2.64
+benchmarks/bench-grammar-parse-big.raku	0	rakupp-exe	native	0	1.0844	1.19	255392	58785905	
+benchmarks/bench-grammar-parse-big.raku	1	microraku	same	0	0.0914	0.08	83024	1615303891	2.59
+benchmarks/bench-grammar-parse-big.raku	1	rakupp-exe	same	0	0.0118	0	15408	155331896	2.59
+benchmarks/bench-grammar-parse-big.raku	1	rakudo	same	0	0.3030	0.38	191200	5233589738	2.59
+benchmarks/bench-grammar-parse-big.raku	1	rakupp	same	0	0.0134	0	22112	176141646	2.59
+benchmarks/bench-grammar-parse-big.raku	1	mutsu	same	0	0.0226	0.01	50688	266808268	2.59
+benchmarks/bench-grammar-parse-big.raku	2	rakupp-exe	same	0	0.0120	0	15360	155673863	2.59
+benchmarks/bench-grammar-parse-big.raku	2	rakudo	same	0	0.3002	0.38	192992	5242903720	2.59
+benchmarks/bench-grammar-parse-big.raku	2	rakupp	same	0	0.0135	0	22048	175807633	2.59
+benchmarks/bench-grammar-parse-big.raku	2	mutsu	same	0	0.0222	0.01	50688	264593030	2.59
+benchmarks/bench-grammar-parse-big.raku	2	microraku	same	0	0.0860	0.07	84976	1611359534	2.59
+benchmarks/bench-grammar-parse-big.raku	3	rakudo	same	0	0.3062	0.39	191264	5238444933	2.59
+benchmarks/bench-grammar-parse-big.raku	3	rakupp	same	0	0.0134	0	21984	175765036	2.59
+benchmarks/bench-grammar-parse-big.raku	3	mutsu	same	0	0.0224	0.01	50688	264641803	2.59
+benchmarks/bench-grammar-parse-big.raku	3	microraku	same	0	0.0869	0.07	83248	1611620674	2.59
+benchmarks/bench-grammar-parse-big.raku	3	rakupp-exe	same	0	0.0119	0	15344	155052457	2.59
+benchmarks/bench-grammar-parse-deep.raku	0	rakupp-exe	native	0	1.0928	1.19	258240	58205496	
+benchmarks/bench-grammar-parse-deep.raku	1	rakupp	same	0	0.0133	0	17728	101390540	2.59
+benchmarks/bench-grammar-parse-deep.raku	1	mutsu	same	0	0.0171	0	46912	153726641	2.59
+benchmarks/bench-grammar-parse-deep.raku	1	microraku	same	0	0.0364	0.03	22624	673169954	2.59
+benchmarks/bench-grammar-parse-deep.raku	1	rakupp-exe	same	0	0.0083	0	10768	81000708	2.59
+benchmarks/bench-grammar-parse-deep.raku	1	rakudo	same	0	0.2684	0.36	194800	4667674619	2.59
+benchmarks/bench-grammar-parse-deep.raku	2	mutsu	same	0	0.0169	0	46928	153816931	2.59
+benchmarks/bench-grammar-parse-deep.raku	2	microraku	same	0	0.0374	0.03	22464	676308581	2.59
+benchmarks/bench-grammar-parse-deep.raku	2	rakupp-exe	same	0	0.0082	0	10784	81155222	2.59
+benchmarks/bench-grammar-parse-deep.raku	2	rakudo	same	0	0.2622	0.34	194000	4461776941	2.59
+benchmarks/bench-grammar-parse-deep.raku	2	rakupp	same	0	0.0099	0	17648	101487392	2.59
+benchmarks/bench-grammar-parse-deep.raku	3	microraku	same	0	0.0389	0.03	22400	676070771	2.59
+benchmarks/bench-grammar-parse-deep.raku	3	rakupp-exe	same	0	0.0084	0	10784	80961277	2.59
+benchmarks/bench-grammar-parse-deep.raku	3	rakudo	same	0	0.2638	0.34	193088	4483702259	2.62
+benchmarks/bench-grammar-parse-deep.raku	3	rakupp	same	0	0.0099	0	17664	101365961	2.62
+benchmarks/bench-grammar-parse-deep.raku	3	mutsu	same	0	0.0163	0	46928	153687183	2.62
+benchmarks/bench-grammar-parse.raku	0	rakupp-exe	native	0	1.0172	1.11	253200	59436969	
+benchmarks/bench-grammar-parse.raku	1	rakupp-exe	same	0	0.0173	0.01	9280	202519789	2.62
+benchmarks/bench-grammar-parse.raku	1	rakudo	same	0	0.3321	0.43	198224	5624351173	2.62
+benchmarks/bench-grammar-parse.raku	1	rakupp	same	0	0.0161	0.01	16208	225285255	2.62
+benchmarks/bench-grammar-parse.raku	1	mutsu	same	0	0.0241	0.01	45248	275309433	2.62
+benchmarks/bench-grammar-parse.raku	1	microraku	failed	1	0.0112	0	10352	136708036	2.62
+benchmarks/bench-grammar-parse.raku	2	rakudo	same	0	0.3358	0.43	197424	5597064778	2.62
+benchmarks/bench-grammar-parse.raku	2	rakupp	same	0	0.0164	0.01	16176	225531601	2.62
+benchmarks/bench-grammar-parse.raku	2	mutsu	same	0	0.0241	0.01	45248	275228669	2.62
+benchmarks/bench-grammar-parse.raku	2	microraku	failed	1	0.0111	0	10320	136499716	2.62
+benchmarks/bench-grammar-parse.raku	2	rakupp-exe	same	0	0.0150	0	9312	202706703	2.62
+benchmarks/bench-grammar-parse.raku	3	rakupp	same	0	0.0162	0.01	16160	225407598	2.62
+benchmarks/bench-grammar-parse.raku	3	mutsu	same	0	0.0239	0.01	45248	275338911	2.62
+benchmarks/bench-grammar-parse.raku	3	microraku	failed	1	0.0108	0	10352	136481383	2.62
+benchmarks/bench-grammar-parse.raku	3	rakupp-exe	same	0	0.0142	0	9296	202593424	2.62
+benchmarks/bench-grammar-parse.raku	3	rakudo	same	0	0.3327	0.43	197632	5626374105	2.62
+benchmarks/bench-hash.raku	0	rakupp-exe	native	0	0.8231	0.91	233760	40985265	
+benchmarks/bench-hash.raku	1	mutsu	same	0	0.0198	0.01	42768	167034707	2.49
+benchmarks/bench-hash.raku	1	microraku	same	0	0.1619	0.15	38320	2583991301	2.49
+benchmarks/bench-hash.raku	1	rakupp-exe	same	0	0.0105	0	9168	133086472	2.49
+benchmarks/bench-hash.raku	1	rakudo	same	0	0.1494	0.16	159888	2391803915	2.49
+benchmarks/bench-hash.raku	1	rakupp	same	0	0.0144	0	14880	209164031	2.49
+benchmarks/bench-hash.raku	2	microraku	same	0	0.1599	0.15	38480	2574298329	2.49
+benchmarks/bench-hash.raku	2	rakupp-exe	same	0	0.0107	0	9184	133105575	2.49
+benchmarks/bench-hash.raku	2	rakudo	same	0	0.1494	0.16	160672	2392923899	2.49
+benchmarks/bench-hash.raku	2	rakupp	same	0	0.0144	0	14928	210394950	2.49
+benchmarks/bench-hash.raku	2	mutsu	same	0	0.0153	0	42768	166740800	2.49
+benchmarks/bench-hash.raku	3	rakupp-exe	same	0	0.0106	0	9168	133314109	2.49
+benchmarks/bench-hash.raku	3	rakudo	same	0	0.1466	0.17	160768	2396889468	2.49
+benchmarks/bench-hash.raku	3	rakupp	same	0	0.0143	0	14880	209282007	2.49
+benchmarks/bench-hash.raku	3	mutsu	same	0	0.0154	0	42768	166793251	2.49
+benchmarks/bench-hash.raku	3	microraku	same	0	0.1589	0.15	38336	2579792436	2.49
+benchmarks/bench-index-read.raku	0	rakupp-exe	bundled	0	0.3661	0.41	161920	66567423	
+benchmarks/bench-index-read.raku	1	rakudo	same	0	0.3864	0.42	162896	6858994875	2.49
+benchmarks/bench-index-read.raku	1	rakupp	same	0	0.0160	0.01	13904	266209035	2.49
+benchmarks/bench-index-read.raku	1	mutsu	same	0	0.0169	0	40144	213137190	2.49
+benchmarks/bench-index-read.raku	1	microraku	failed	2	0.3255	0.32	18960	5038479780	2.49
+benchmarks/bench-index-read.raku	1	rakupp-exe	same	0	0.0159	0.01	12000	264406487	2.49
+benchmarks/bench-index-read.raku	2	rakupp	same	0	0.0159	0.01	13856	266192940	2.49
+benchmarks/bench-index-read.raku	2	mutsu	same	0	0.0167	0	40128	212154708	2.49
+benchmarks/bench-index-read.raku	2	microraku	failed	2	0.3207	0.31	18928	5011540387	2.45
+benchmarks/bench-index-read.raku	2	rakupp-exe	same	0	0.0159	0.01	12000	264200174	2.45
+benchmarks/bench-index-read.raku	2	rakudo	same	0	0.3869	0.43	164864	6885651617	2.45
+benchmarks/bench-index-read.raku	3	mutsu	same	0	0.0167	0	40128	212194971	2.45
+benchmarks/bench-index-read.raku	3	microraku	failed	2	0.3286	0.32	18992	5065235124	2.45
+benchmarks/bench-index-read.raku	3	rakupp-exe	same	0	0.0159	0.01	12016	264199182	2.45
+benchmarks/bench-index-read.raku	3	rakudo	same	0	0.3899	0.43	162400	7005439270	2.45
+benchmarks/bench-index-read.raku	3	rakupp	same	0	0.0163	0.01	13888	266149900	2.45
+benchmarks/bench-index-store.raku	0	rakupp-exe	native	0	0.9046	1	237328	57775709	
+benchmarks/bench-index-store.raku	1	microraku	failed	2	0.3339	0.32	18976	5089531288	2.45
+benchmarks/bench-index-store.raku	1	rakupp-exe	same	0	0.0174	0.01	7408	322438026	2.45
+benchmarks/bench-index-store.raku	1	rakudo	same	0	0.3292	0.36	159648	5827116382	2.45
+benchmarks/bench-index-store.raku	1	rakupp	same	0	0.0544	0.04	14096	1277019900	2.45
+benchmarks/bench-index-store.raku	1	mutsu	same	0	0.0438	0.03	40272	971168322	2.45
+benchmarks/bench-index-store.raku	2	rakupp-exe	same	0	0.0183	0.01	7456	322238822	2.45
+benchmarks/bench-index-store.raku	2	rakudo	same	0	0.3390	0.37	159728	5825257354	2.45
+benchmarks/bench-index-store.raku	2	rakupp	same	0	0.0538	0.04	14128	1277045280	2.33
+benchmarks/bench-index-store.raku	2	mutsu	same	0	0.0436	0.03	40224	970674923	2.33
+benchmarks/bench-index-store.raku	2	microraku	failed	2	0.3294	0.32	19040	5139937325	2.33
+benchmarks/bench-index-store.raku	3	rakudo	same	0	0.3321	0.35	159344	5826779965	2.33
+benchmarks/bench-index-store.raku	3	rakupp	same	0	0.0536	0.04	14160	1277026250	2.33
+benchmarks/bench-index-store.raku	3	mutsu	same	0	0.0435	0.03	40256	970451776	2.33
+benchmarks/bench-index-store.raku	3	microraku	failed	2	0.3250	0.31	18992	5067515234	2.33
+benchmarks/bench-index-store.raku	3	rakupp-exe	same	0	0.0178	0.01	7424	322285697	2.33
+benchmarks/bench-json-fast-decode.raku	0	rakupp-exe	native	0	1.0832	1.19	258624	194515129	
+benchmarks/bench-json-fast-decode.raku	1	rakupp	same	0	0.0219	0.01	18912	253719634	2.33
+benchmarks/bench-json-fast-decode.raku	1	mutsu	same	0	0.1197	0.1	54304	2244037570	2.33
+benchmarks/bench-json-fast-decode.raku	1	microraku	failed	2	0.0050	0	3040	22420387	2.33
+benchmarks/bench-json-fast-decode.raku	1	rakupp-exe	same	0	0.0137	0	12800	182723218	2.33
+benchmarks/bench-json-fast-decode.raku	1	rakudo	same	0	0.3391	0.38	182560	5727655582	2.33
+benchmarks/bench-json-fast-decode.raku	2	mutsu	same	0	0.1173	0.1	54304	2234881247	2.33
+benchmarks/bench-json-fast-decode.raku	2	microraku	failed	2	0.0049	0	3040	22403288	2.33
+benchmarks/bench-json-fast-decode.raku	2	rakupp-exe	same	0	0.0134	0	12832	182503362	2.33
+benchmarks/bench-json-fast-decode.raku	2	rakudo	same	0	0.3403	0.38	182976	5722392286	2.33
+benchmarks/bench-json-fast-decode.raku	2	rakupp	same	0	0.0187	0.01	18960	253409183	2.33
+benchmarks/bench-json-fast-decode.raku	3	microraku	failed	2	0.0048	0	3040	22507615	2.33
+benchmarks/bench-json-fast-decode.raku	3	rakupp-exe	same	0	0.0135	0	12816	182613119	2.33
+benchmarks/bench-json-fast-decode.raku	3	rakudo	same	0	0.3400	0.38	182912	5718875285	2.47
+benchmarks/bench-json-fast-decode.raku	3	rakupp	same	0	0.0187	0.01	18848	253413097	2.47
+benchmarks/bench-json-fast-decode.raku	3	mutsu	same	0	0.1145	0.1	54336	2236499810	2.47
+benchmarks/bench-json-fast-encode.raku	0	rakupp-exe	native	0	1.0685	1.17	258400	193921479	
+benchmarks/bench-json-fast-encode.raku	1	rakupp-exe	same	0	0.0114	0	12864	81144026	2.47
+benchmarks/bench-json-fast-encode.raku	1	rakudo	same	0	0.1894	0.22	178240	2980523955	2.47
+benchmarks/bench-json-fast-encode.raku	1	rakupp	same	0	0.0135	0	18944	149317926	2.47
+benchmarks/bench-json-fast-encode.raku	1	mutsu	same	0	0.0382	0.02	53664	567004563	2.47
+benchmarks/bench-json-fast-encode.raku	1	microraku	failed	2	0.0048	0	3040	22358482	2.47
+benchmarks/bench-json-fast-encode.raku	2	rakudo	same	0	0.1883	0.22	178224	2978791549	2.47
+benchmarks/bench-json-fast-encode.raku	2	rakupp	same	0	0.0135	0	18992	149313208	2.47
+benchmarks/bench-json-fast-encode.raku	2	mutsu	same	0	0.0385	0.02	53648	567134980	2.47
+benchmarks/bench-json-fast-encode.raku	2	microraku	failed	2	0.0048	0	3040	22472053	2.47
+benchmarks/bench-json-fast-encode.raku	2	rakupp-exe	same	0	0.0086	0	12864	81179358	2.47
+benchmarks/bench-json-fast-encode.raku	3	rakupp	same	0	0.0133	0	18912	149304251	2.47
+benchmarks/bench-json-fast-encode.raku	3	mutsu	same	0	0.0380	0.02	53664	567073198	2.47
+benchmarks/bench-json-fast-encode.raku	3	microraku	failed	2	0.0050	0	3040	22409360	2.47
+benchmarks/bench-json-fast-encode.raku	3	rakupp-exe	same	0	0.0087	0	12816	81018698	2.47
+benchmarks/bench-json-fast-encode.raku	3	rakudo	same	0	0.1900	0.22	178336	2978834696	2.47
+benchmarks/bench-json-fast-spdx.raku	0	rakupp-exe	native	0	1.0677	1.16	255920	196235330	
+benchmarks/bench-json-fast-spdx.raku	1	mutsu	same	0	0.0397	0.02	56272	445329896	2.59
+benchmarks/bench-json-fast-spdx.raku	1	microraku	failed	2	0.0048	0	3088	22483166	2.59
+benchmarks/bench-json-fast-spdx.raku	1	rakupp-exe	same	0	0.0105	0	16368	113811344	2.59
+benchmarks/bench-json-fast-spdx.raku	1	rakudo	same	0	0.2142	0.27	183968	3602548739	2.59
+benchmarks/bench-json-fast-spdx.raku	1	rakupp	same	0	0.0175	0.01	22224	211033569	2.59
+benchmarks/bench-json-fast-spdx.raku	2	microraku	failed	2	0.0049	0	3088	22612688	2.59
+benchmarks/bench-json-fast-spdx.raku	2	rakupp-exe	same	0	0.0104	0	16336	113674648	2.59
+benchmarks/bench-json-fast-spdx.raku	2	rakudo	same	0	0.2155	0.27	186400	3626848641	2.59
+benchmarks/bench-json-fast-spdx.raku	2	rakupp	same	0	0.0175	0.01	22208	211084936	2.59
+benchmarks/bench-json-fast-spdx.raku	2	mutsu	same	0	0.0348	0.02	56272	445014763	2.59
+benchmarks/bench-json-fast-spdx.raku	3	rakupp-exe	same	0	0.0107	0	16336	113650823	2.59
+benchmarks/bench-json-fast-spdx.raku	3	rakudo	same	0	0.2121	0.27	184240	3598845032	2.59
+benchmarks/bench-json-fast-spdx.raku	3	rakupp	same	0	0.0177	0.01	22064	210814734	2.59
+benchmarks/bench-json-fast-spdx.raku	3	mutsu	same	0	0.0345	0.02	56272	444784965	2.59
+benchmarks/bench-json-fast-spdx.raku	3	microraku	failed	2	0.0050	0	3088	22548322	2.59
+benchmarks/bench-json-fast.raku	0	rakupp-exe	native	0	1.1374	1.23	260384	197104545	
+benchmarks/bench-json-fast.raku	1	rakudo	same	0	0.1827	0.23	175744	2920969360	2.59
+benchmarks/bench-json-fast.raku	1	rakupp	same	0	0.0130	0	19024	131248468	2.59
+benchmarks/bench-json-fast.raku	1	mutsu	same	0	0.0219	0.01	52736	221392748	2.59
+benchmarks/bench-json-fast.raku	1	microraku	failed	2	0.0049	0	3072	23124668	2.59
+benchmarks/bench-json-fast.raku	1	rakupp-exe	same	0	0.0078	0	13120	61840201	2.59
+benchmarks/bench-json-fast.raku	2	rakupp	same	0	0.0128	0	18976	131160686	2.59
+benchmarks/bench-json-fast.raku	2	mutsu	same	0	0.0217	0.01	52720	220163626	2.59
+benchmarks/bench-json-fast.raku	2	microraku	failed	2	0.0048	0	3072	23150962	2.59
+benchmarks/bench-json-fast.raku	2	rakupp-exe	same	0	0.0077	0	13024	61598881	2.59
+benchmarks/bench-json-fast.raku	2	rakudo	same	0	0.1756	0.22	176448	2922130589	2.59
+benchmarks/bench-json-fast.raku	3	mutsu	same	0	0.0218	0.01	52736	219748578	2.59
+benchmarks/bench-json-fast.raku	3	microraku	failed	2	0.0049	0	3072	23212064	2.59
+benchmarks/bench-json-fast.raku	3	rakupp-exe	same	0	0.0078	0	13120	61673786	2.59
+benchmarks/bench-json-fast.raku	3	rakudo	same	0	0.1747	0.23	177088	2925837065	2.59
+benchmarks/bench-json-fast.raku	3	rakupp	same	0	0.0130	0	19024	131241338	2.59
+benchmarks/bench-mandelbrot.raku	0	rakupp-exe	native	0	0.8536	0.96	235504	46318652	
+benchmarks/bench-mandelbrot.raku	1	microraku	failed	2	0.2661	0.25	28368	4092222836	2.46
+benchmarks/bench-mandelbrot.raku	1	rakupp-exe	same	0	0.0317	0.02	6864	627047460	2.46
+benchmarks/bench-mandelbrot.raku	1	rakudo	same	0	0.6207	0.65	161024	11401288996	2.46
+benchmarks/bench-mandelbrot.raku	1	rakupp	same	0	0.0324	0.02	12560	633243202	2.46
+benchmarks/bench-mandelbrot.raku	1	mutsu	same	0	0.0158	0	38640	118987675	2.46
+benchmarks/bench-mandelbrot.raku	2	rakupp-exe	same	0	0.0315	0.02	6944	627252589	2.46
+benchmarks/bench-mandelbrot.raku	2	rakudo	same	0	0.6151	0.65	161168	11393770423	2.46
+benchmarks/bench-mandelbrot.raku	2	rakupp	same	0	0.0325	0.02	12560	633226297	2.46
+benchmarks/bench-mandelbrot.raku	2	mutsu	same	0	0.0160	0	38640	119022340	2.46
+benchmarks/bench-mandelbrot.raku	2	microraku	failed	2	0.2668	0.26	28384	4097638951	2.46
+benchmarks/bench-mandelbrot.raku	3	rakudo	same	0	0.6152	0.65	161040	11388522573	2.66
+benchmarks/bench-mandelbrot.raku	3	rakupp	same	0	0.0324	0.02	12576	633310031	2.66
+benchmarks/bench-mandelbrot.raku	3	mutsu	same	0	0.0161	0	38640	118961416	2.66
+benchmarks/bench-mandelbrot.raku	3	microraku	failed	2	0.2658	0.25	28384	4066434449	2.66
+benchmarks/bench-mandelbrot.raku	3	rakupp-exe	same	0	0.0317	0.02	6960	627057794	2.66
+benchmarks/bench-multi-dispatch.raku	0	rakupp-exe	bundled	0	0.9541	1.04	279712	50688785	
+benchmarks/bench-multi-dispatch.raku	1	rakupp	same	0	0.0822	0.07	14064	1736367638	2.66
+benchmarks/bench-multi-dispatch.raku	1	mutsu	same	0	0.1000	0.09	48656	1901623680	2.66
+benchmarks/bench-multi-dispatch.raku	1	microraku	failed	1	0.0055	0	5648	29542568	2.66
+benchmarks/bench-multi-dispatch.raku	1	rakupp-exe	same	0	0.0844	0.07	12256	1773912771	2.66
+benchmarks/bench-multi-dispatch.raku	1	rakudo	same	0	0.2982	0.4	185792	5324930758	2.66
+benchmarks/bench-multi-dispatch.raku	2	mutsu	same	0	0.1005	0.09	48624	1900500272	2.66
+benchmarks/bench-multi-dispatch.raku	2	microraku	failed	1	0.0055	0	5664	29378731	2.66
+benchmarks/bench-multi-dispatch.raku	2	rakupp-exe	same	0	0.0862	0.08	12240	1773698242	2.66
+benchmarks/bench-multi-dispatch.raku	2	rakudo	same	0	0.2964	0.4	186784	5342529955	2.66
+benchmarks/bench-multi-dispatch.raku	2	rakupp	same	0	0.0815	0.07	14176	1736105206	2.66
+benchmarks/bench-multi-dispatch.raku	3	microraku	failed	1	0.0056	0	5648	29356399	2.66
+benchmarks/bench-multi-dispatch.raku	3	rakupp-exe	same	0	0.0846	0.07	12272	1774004915	2.66
+benchmarks/bench-multi-dispatch.raku	3	rakudo	same	0	0.2991	0.41	184512	5344258265	2.66
+benchmarks/bench-multi-dispatch.raku	3	rakupp	same	0	0.0817	0.07	14160	1736205021	2.66
+benchmarks/bench-multi-dispatch.raku	3	mutsu	same	0	0.0981	0.09	48624	1900414469	2.66
+benchmarks/bench-nqp-hot-paths.raku	0	rakupp-exe	bundled	0	0.9615	1.06	280704	57114729	
+benchmarks/bench-nqp-hot-paths.raku	1	rakupp-exe	same	0	0.3544	0.34	11792	8953852322	2.77
+benchmarks/bench-nqp-hot-paths.raku	1	rakudo	same	0	0.1714	0.21	164400	2909246643	2.77
+benchmarks/bench-nqp-hot-paths.raku	1	rakupp	same	0	0.3596	0.35	13840	8955400217	2.77
+benchmarks/bench-nqp-hot-paths.raku	1	mutsu	same	0	0.0214	0.01	45552	308055716	2.77
+benchmarks/bench-nqp-hot-paths.raku	1	microraku	failed	1	0.0059	0	7664	38984655	2.77
+benchmarks/bench-nqp-hot-paths.raku	2	rakudo	same	0	0.1723	0.21	162400	2852805181	2.77
+benchmarks/bench-nqp-hot-paths.raku	2	rakupp	same	0	0.3531	0.34	13840	8955438309	2.77
+benchmarks/bench-nqp-hot-paths.raku	2	mutsu	same	0	0.0215	0.01	45536	307509076	2.77
+benchmarks/bench-nqp-hot-paths.raku	2	microraku	failed	1	0.0061	0	7664	38833972	2.77
+benchmarks/bench-nqp-hot-paths.raku	2	rakupp-exe	same	0	0.3559	0.35	11824	8953774282	2.77
+benchmarks/bench-nqp-hot-paths.raku	3	rakupp	same	0	0.3570	0.35	13888	8955660517	2.77
+benchmarks/bench-nqp-hot-paths.raku	3	mutsu	same	0	0.0213	0.01	45520	307487482	2.77
+benchmarks/bench-nqp-hot-paths.raku	3	microraku	failed	1	0.0061	0	7680	39040683	2.77
+benchmarks/bench-nqp-hot-paths.raku	3	rakupp-exe	same	0	0.3532	0.34	11776	8953794723	2.77
+benchmarks/bench-nqp-hot-paths.raku	3	rakudo	same	0	0.1708	0.21	164928	2920318025	2.71
+benchmarks/bench-regex-assertion.raku	0	rakupp-exe	native	0	0.8590	0.97	235200	62212946	
+benchmarks/bench-regex-assertion.raku	1	mutsu	same	0	0.0240	0.01	38784	259268963	2.71
+benchmarks/bench-regex-assertion.raku	1	microraku	same	0	0.3424	0.33	35408	7583558032	2.71
+benchmarks/bench-regex-assertion.raku	1	rakupp-exe	same	0	0.0097	0	7728	135673009	2.71
+benchmarks/bench-regex-assertion.raku	1	rakudo	same	0	0.5852	0.67	176704	11569853521	2.71
+benchmarks/bench-regex-assertion.raku	1	rakupp	same	0	0.0128	0	14272	180021201	2.71
+benchmarks/bench-regex-assertion.raku	2	microraku	same	0	0.3571	0.35	35408	7580701559	2.71
+benchmarks/bench-regex-assertion.raku	2	rakupp-exe	same	0	0.0097	0	7728	135561496	2.71
+benchmarks/bench-regex-assertion.raku	2	rakudo	same	0	0.5834	0.67	181168	11539525183	2.71
+benchmarks/bench-regex-assertion.raku	2	rakupp	same	0	0.0126	0	14304	180046054	2.71
+benchmarks/bench-regex-assertion.raku	2	mutsu	same	0	0.0197	0.01	38784	258985790	2.71
+benchmarks/bench-regex-assertion.raku	3	rakupp-exe	same	0	0.0101	0	7744	135957258	2.71
+benchmarks/bench-regex-assertion.raku	3	rakudo	same	0	0.5836	0.67	177120	11547638302	2.73
+benchmarks/bench-regex-assertion.raku	3	rakupp	same	0	0.0125	0	14272	179958252	2.73
+benchmarks/bench-regex-assertion.raku	3	mutsu	same	0	0.0195	0.01	38784	258918658	2.73
+benchmarks/bench-regex-assertion.raku	3	microraku	same	0	0.3369	0.33	35440	7585579919	2.73
+benchmarks/bench-regex-capture.raku	0	rakupp-exe	native	0	0.9129	1.02	237744	57842184	
+benchmarks/bench-regex-capture.raku	1	rakudo	same	0	1.0039	1.06	169248	19404580628	2.83
+benchmarks/bench-regex-capture.raku	1	rakupp	same	0	0.0354	0.03	15280	635990318	2.83
+benchmarks/bench-regex-capture.raku	1	mutsu	same	0	0.0476	0.04	41952	714281243	2.83
+benchmarks/bench-regex-capture.raku	1	microraku	same	0	0.3259	0.31	33808	6307712265	2.83
+benchmarks/bench-regex-capture.raku	1	rakupp-exe	same	0	0.0310	0.02	8656	567637104	2.83
+benchmarks/bench-regex-capture.raku	2	rakupp	same	0	0.0363	0.03	15296	635735711	2.83
+benchmarks/bench-regex-capture.raku	2	mutsu	same	0	0.0469	0.03	41968	713816656	2.83
+benchmarks/bench-regex-capture.raku	2	microraku	same	0	0.3224	0.31	33824	6306514550	2.83
+benchmarks/bench-regex-capture.raku	2	rakupp-exe	same	0	0.0312	0.02	8608	566485764	2.83
+benchmarks/bench-regex-capture.raku	2	rakudo	same	0	0.9984	1.09	178656	19494437197	2.83
+benchmarks/bench-regex-capture.raku	3	mutsu	same	0	0.0477	0.04	41936	713857419	2.83
+benchmarks/bench-regex-capture.raku	3	microraku	same	0	0.3253	0.31	33856	6302868231	2.83
+benchmarks/bench-regex-capture.raku	3	rakupp-exe	same	0	0.0310	0.02	8704	566972710	2.83
+benchmarks/bench-regex-capture.raku	3	rakudo	same	0	0.9998	1.09	178976	19495670393	2.83
+benchmarks/bench-regex-capture.raku	3	rakupp	same	0	0.0357	0.03	15376	635913817	2.83
+benchmarks/bench-regex-global.raku	0	rakupp-exe	bundled	0	0.3030	0.41	161952	61791201	
+benchmarks/bench-regex-global.raku	1	microraku	same	0	5.9274	5.91	179072	148122151958	2.78
+benchmarks/bench-regex-global.raku	1	rakupp-exe	same	0	0.0215	0.01	14384	342429288	2.78
+benchmarks/bench-regex-global.raku	1	rakudo	same	0	0.4059	0.46	171088	7448883856	2.78
+benchmarks/bench-regex-global.raku	1	rakupp	same	0	0.0220	0.01	16320	344429321	2.78
+benchmarks/bench-regex-global.raku	1	mutsu	same	0	0.0345	0.02	43152	522983465	2.78
+benchmarks/bench-regex-global.raku	2	rakupp-exe	same	0	0.0214	0.01	14320	342406340	2.78
+benchmarks/bench-regex-global.raku	2	rakudo	same	0	0.4092	0.46	171232	7460115146	2.78
+benchmarks/bench-regex-global.raku	2	rakupp	same	0	0.0216	0.01	16320	344224625	2.78
+benchmarks/bench-regex-global.raku	2	mutsu	same	0	0.0341	0.02	43152	521783218	2.78
+benchmarks/bench-regex-global.raku	2	microraku	same	0	5.9069	5.89	179120	148089715073	2.72
+benchmarks/bench-regex-global.raku	3	rakudo	same	0	0.4358	0.48	171664	7860841856	2.72
+benchmarks/bench-regex-global.raku	3	rakupp	same	0	0.0213	0.01	16272	344460160	2.72
+benchmarks/bench-regex-global.raku	3	mutsu	same	0	0.0343	0.02	43152	522057715	2.72
+benchmarks/bench-regex-global.raku	3	microraku	same	0	6.1873	6.05	179392	149036096822	2.83
+benchmarks/bench-regex-global.raku	3	rakupp-exe	same	0	0.0221	0.01	14240	342774567	2.83
+benchmarks/bench-regex-long-subject.raku	0	rakupp-exe	native	0	1.0567	0.96	233248	62013219	
+benchmarks/bench-regex-long-subject.raku	1	rakupp	same	0	0.0133	0	15776	114120174	2.83
+benchmarks/bench-regex-long-subject.raku	1	mutsu	same	0	0.0132	0	41776	119436869	2.83
+benchmarks/bench-regex-long-subject.raku	1	microraku	same	0	0.7654	0.67	1467712	11489512096	2.83
+benchmarks/bench-regex-long-subject.raku	1	rakupp-exe	same	0	0.0110	0	9664	94838734	2.83
+benchmarks/bench-regex-long-subject.raku	1	rakudo	same	0	0.5987	0.65	170208	12053832036	2.83
+benchmarks/bench-regex-long-subject.raku	2	mutsu	same	0	0.0134	0	41776	119512245	2.83
+benchmarks/bench-regex-long-subject.raku	2	microraku	same	0	0.6460	0.61	1432656	11363892648	2.76
+benchmarks/bench-regex-long-subject.raku	2	rakupp-exe	same	0	0.0100	0	9280	94670208	2.76
+benchmarks/bench-regex-long-subject.raku	2	rakudo	same	0	0.5846	0.62	169536	12043610817	2.76
+benchmarks/bench-regex-long-subject.raku	2	rakupp	same	0	0.0104	0	15760	114180573	2.76
+benchmarks/bench-regex-long-subject.raku	3	microraku	same	0	0.5837	0.57	1428928	11271937605	2.76
+benchmarks/bench-regex-long-subject.raku	3	rakupp-exe	same	0	0.0085	0	9328	94738144	2.76
+benchmarks/bench-regex-long-subject.raku	3	rakudo	same	0	0.5662	0.61	169280	12044881954	2.76
+benchmarks/bench-regex-long-subject.raku	3	rakupp	same	0	0.0103	0	15792	113771534	2.76
+benchmarks/bench-regex-long-subject.raku	3	mutsu	same	0	0.0131	0	41792	119595191	2.76
+benchmarks/bench-regex-match.raku	0	rakupp-exe	bundled	0	0.3666	0.42	161680	69791925	
+benchmarks/bench-regex-match.raku	1	rakupp-exe	same	0	0.0299	0.02	12592	539551463	2.76
+benchmarks/bench-regex-match.raku	1	rakudo	same	0	0.6912	0.74	167440	12344038302	2.70
+benchmarks/bench-regex-match.raku	1	rakupp	same	0	0.0281	0.02	14544	540818808	2.70
+benchmarks/bench-regex-match.raku	1	mutsu	same	0	0.0283	0.02	41392	401527791	2.70
+benchmarks/bench-regex-match.raku	1	microraku	same	0	0.4126	0.4	35216	8694850971	2.70
+benchmarks/bench-regex-match.raku	2	rakudo	same	0	0.7498	0.8	167024	12465360845	2.70
+benchmarks/bench-regex-match.raku	2	rakupp	same	0	0.0288	0.02	14544	540594230	2.70
+benchmarks/bench-regex-match.raku	2	mutsu	same	0	0.0282	0.02	41392	401191746	2.70
+benchmarks/bench-regex-match.raku	2	microraku	same	0	0.4839	0.44	35232	8743389239	2.70
+benchmarks/bench-regex-match.raku	2	rakupp-exe	same	0	0.0328	0.02	12624	541158683	2.70
+benchmarks/bench-regex-match.raku	3	rakupp	same	0	0.0302	0.02	14560	541235386	2.70
+benchmarks/bench-regex-match.raku	3	mutsu	same	0	0.0304	0.02	41408	401583264	2.70
+benchmarks/bench-regex-match.raku	3	microraku	same	0	0.4063	0.39	35248	8698616037	2.70
+benchmarks/bench-regex-match.raku	3	rakupp-exe	same	0	0.0301	0.02	12624	539016666	2.70
+benchmarks/bench-regex-match.raku	3	rakudo	same	0	0.7054	0.75	166640	12436622026	2.70
+benchmarks/bench-regex-scan-walk.raku	0	rakupp-exe	native	0	0.8635	0.96	230720	55385414	
+benchmarks/bench-regex-scan-walk.raku	1	mutsu	same	0	0.0646	0.05	48064	1525094144	2.64
+benchmarks/bench-regex-scan-walk.raku	1	microraku	failed	2	0.0951	0.08	13456	1619094963	2.64
+benchmarks/bench-regex-scan-walk.raku	1	rakupp-exe	same	0	0.1115	0.1	19408	2709176602	2.64
+benchmarks/bench-regex-scan-walk.raku	1	rakudo	same	0	1.9068	1.94	196464	38112866094	2.51
+benchmarks/bench-regex-scan-walk.raku	1	rakupp	same	0	0.1154	0.1	26208	2725578803	2.51
+benchmarks/bench-regex-scan-walk.raku	2	microraku	failed	2	0.0966	0.08	13424	1619598417	2.51
+benchmarks/bench-regex-scan-walk.raku	2	rakupp-exe	same	0	0.1131	0.1	19408	2708955405	2.51
+benchmarks/bench-regex-scan-walk.raku	2	rakudo	same	0	1.9579	1.99	196944	38206098801	2.51
+benchmarks/bench-regex-scan-walk.raku	2	rakupp	same	0	0.1149	0.1	26144	2725105062	2.51
+benchmarks/bench-regex-scan-walk.raku	2	mutsu	same	0	0.0660	0.05	48048	1524498317	2.51
+benchmarks/bench-regex-scan-walk.raku	3	rakupp-exe	same	0	0.1106	0.1	19360	2708101351	2.51
+benchmarks/bench-regex-scan-walk.raku	3	rakudo	same	0	1.9529	1.98	197264	38203884067	2.55
+benchmarks/bench-regex-scan-walk.raku	3	rakupp	same	0	0.1152	0.1	26176	2726793473	2.55
+benchmarks/bench-regex-scan-walk.raku	3	mutsu	same	0	0.0645	0.05	48032	1524850320	2.55
+benchmarks/bench-regex-scan-walk.raku	3	microraku	failed	2	0.0920	0.08	13440	1618678401	2.55
+benchmarks/bench-regex-split-subst.raku	0	rakupp-exe	native	0	0.9214	1.01	231200	57594045	
+benchmarks/bench-regex-split-subst.raku	1	rakudo	same	0	0.5017	0.52	183552	9212575942	2.55
+benchmarks/bench-regex-split-subst.raku	1	rakupp	same	0	0.0229	0.01	27920	376965340	2.55
+benchmarks/bench-regex-split-subst.raku	1	mutsu	same	0	0.0259	0.01	49904	359420032	2.55
+benchmarks/bench-regex-split-subst.raku	1	microraku	same	0	15.2663	4.69	10165712	42174960556	3.10
+benchmarks/bench-regex-split-subst.raku	1	rakupp-exe	same	0	0.0616	0.01	21248	398183816	3.10
+benchmarks/bench-regex-split-subst.raku	2	rakupp	same	0	0.0418	0.01	27824	398183421	3.10
+benchmarks/bench-regex-split-subst.raku	2	mutsu	same	0	0.2128	0.04	50096	538964671	3.10
+benchmarks/bench-regex-split-subst.raku	2	microraku	same	0	14.4249	5.05	10240432	46728172949	3.07
+benchmarks/bench-regex-split-subst.raku	2	rakupp-exe	same	0	0.0628	0.01	21296	397470673	3.07
+benchmarks/bench-regex-split-subst.raku	2	rakudo	same	0	0.5741	0.5	183664	9280650030	3.07
+benchmarks/bench-regex-split-subst.raku	3	mutsu	same	0	0.1652	0.03	50048	532684718	3.07
+benchmarks/bench-regex-split-subst.raku	3	microraku	same	0	9.6700	4.63	11320992	42641744456	2.98
+benchmarks/bench-regex-split-subst.raku	3	rakupp-exe	same	0	0.0599	0.01	21280	389168657	2.98
+benchmarks/bench-regex-split-subst.raku	3	rakudo	same	0	0.5817	0.51	183600	9255005590	2.98
+benchmarks/bench-regex-split-subst.raku	3	rakupp	same	0	0.0471	0.01	27856	404003978	2.98
+benchmarks/bench-ripemd-rounds.raku	0	rakupp-exe	bundled	0	0.8269	0.63	161856	82039774	
+benchmarks/bench-ripemd-rounds.raku	1	microraku	failed	1	0.0103	0	5936	31986424	2.98
+benchmarks/bench-ripemd-rounds.raku	1	rakupp-exe	same	0	0.0137	0	14192	180331735	2.98
+benchmarks/bench-ripemd-rounds.raku	1	rakudo	same	0	0.2623	0.35	194864	3923776763	2.98
+benchmarks/bench-ripemd-rounds.raku	1	rakupp	same	0	0.0161	0	16144	183605345	2.98
+benchmarks/bench-ripemd-rounds.raku	1	mutsu	same	0	0.2206	0.04	54512	450804582	2.98
+benchmarks/bench-ripemd-rounds.raku	2	rakupp-exe	same	0	0.0144	0	14128	180268123	2.98
+benchmarks/bench-ripemd-rounds.raku	2	rakudo	same	0	0.2621	0.35	196064	3929562331	2.98
+benchmarks/bench-ripemd-rounds.raku	2	rakupp	same	0	0.0144	0	16192	182108898	2.98
+benchmarks/bench-ripemd-rounds.raku	2	mutsu	same	0	0.0238	0.01	54160	225079564	2.98
+benchmarks/bench-ripemd-rounds.raku	2	microraku	failed	1	0.0073	0	5936	29723888	2.98
+benchmarks/bench-ripemd-rounds.raku	3	rakudo	same	0	0.2944	0.39	196384	3967373133	3.22
+benchmarks/bench-ripemd-rounds.raku	3	rakupp	same	0	0.0164	0	16192	182562502	3.22
+benchmarks/bench-ripemd-rounds.raku	3	mutsu	same	0	0.0235	0.01	54112	224962911	3.22
+benchmarks/bench-ripemd-rounds.raku	3	microraku	failed	1	0.0066	0	5920	29422791	3.22
+benchmarks/bench-ripemd-rounds.raku	3	rakupp-exe	same	0	0.0147	0	14176	180651783	3.22
+benchmarks/bench-startup.raku	0	rakupp-exe	native	0	0.9109	0.89	220864	33622235	
+benchmarks/bench-startup.raku	1	rakupp	same	0	0.0079	0	9696	30826943	3.22
+benchmarks/bench-startup.raku	1	mutsu	same	0	0.0098	0	22432	41034745	3.22
+benchmarks/bench-startup.raku	1	microraku	same	0	0.0057	0	5264	21936888	3.22
+benchmarks/bench-startup.raku	1	rakupp-exe	same	0	0.0064	0	6400	27189017	3.22
+benchmarks/bench-startup.raku	1	rakudo	same	0	0.0848	0.07	108976	1000486915	3.22
+benchmarks/bench-startup.raku	2	mutsu	same	0	0.0090	0	22432	41344800	3.22
+benchmarks/bench-startup.raku	2	microraku	same	0	0.0064	0	5264	21928526	3.22
+benchmarks/bench-startup.raku	2	rakupp-exe	same	0	0.0068	0	6368	27408565	3.22
+benchmarks/bench-startup.raku	2	rakudo	same	0	0.0709	0.07	109008	1000191608	3.22
+benchmarks/bench-startup.raku	2	rakupp	same	0	0.0070	0	9696	30309631	3.22
+benchmarks/bench-startup.raku	3	microraku	same	0	0.0059	0	5264	21913193	3.22
+benchmarks/bench-startup.raku	3	rakupp-exe	same	0	0.0069	0	6368	27377076	3.22
+benchmarks/bench-startup.raku	3	rakudo	same	0	0.0738	0.07	108992	1001608316	3.22
+benchmarks/bench-startup.raku	3	rakupp	same	0	0.0076	0	9696	30399382	3.22
+benchmarks/bench-startup.raku	3	mutsu	same	0	0.0087	0	22416	41194962	3.22
+benchmarks/bench-string.raku	0	rakupp-exe	native	0	0.9135	1.03	233056	43005411	
+benchmarks/bench-string.raku	1	rakupp-exe	same	0	0.0106	0	7520	102632910	3.22
+benchmarks/bench-string.raku	1	rakudo	same	0	0.2079	0.24	170608	3037793434	3.22
+benchmarks/bench-string.raku	1	rakupp	same	0	0.0122	0	13104	152798620	3.22
+benchmarks/bench-string.raku	1	mutsu	same	0	0.0305	0.01	41216	290352840	3.22
+benchmarks/bench-string.raku	1	microraku	same	0	0.1949	0.18	37232	3036587161	3.22
+benchmarks/bench-string.raku	2	rakudo	same	0	0.1936	0.22	170496	3028792339	3.52
+benchmarks/bench-string.raku	2	rakupp	same	0	0.0123	0	13104	152719216	3.52
+benchmarks/bench-string.raku	2	mutsu	same	0	0.0220	0.01	41232	282273127	3.52
+benchmarks/bench-string.raku	2	microraku	same	0	0.1791	0.17	36992	3025399295	3.52
+benchmarks/bench-string.raku	2	rakupp-exe	same	0	0.0089	0	7536	102707316	3.52
+benchmarks/bench-string.raku	3	rakupp	same	0	0.0113	0	13088	152677068	3.52
+benchmarks/bench-string.raku	3	mutsu	same	0	0.0205	0.01	41232	281814003	3.52
+benchmarks/bench-string.raku	3	microraku	same	0	0.1783	0.17	37056	3030785658	3.52
+benchmarks/bench-string.raku	3	rakupp-exe	same	0	0.0090	0	7520	102795381	3.52
+benchmarks/bench-string.raku	3	rakudo	same	0	0.1807	0.21	170512	3024160675	3.52
+benchmarks/bench-tak.raku	0	rakupp-exe	native	0	0.7713	0.86	229488	51079915	
+benchmarks/bench-tak.raku	1	mutsu	same	0	0.0327	0.02	38960	383759293	3.52
+benchmarks/bench-tak.raku	1	microraku	failed	2	0.5213	0.5	24944	7946698369	3.52
+benchmarks/bench-tak.raku	1	rakupp-exe	same	0	0.0154	0.01	6784	268664553	3.52
+benchmarks/bench-tak.raku	1	rakudo	same	0	0.8810	0.88	155184	14854211573	3.72
+benchmarks/bench-tak.raku	1	rakupp	same	0	0.0615	0.05	13536	1218185418	3.72
+benchmarks/bench-tak.raku	2	microraku	failed	2	0.4724	0.46	24448	7910408808	3.72
+benchmarks/bench-tak.raku	2	rakupp-exe	same	0	0.0154	0.01	6800	268842877	3.72
+benchmarks/bench-tak.raku	2	rakudo	same	0	0.9035	0.9	154768	14855579253	3.72
+benchmarks/bench-tak.raku	2	rakupp	same	0	0.1162	0.08	13568	1252503971	3.72
+benchmarks/bench-tak.raku	2	mutsu	same	0	0.0300	0.02	38960	384066699	3.72
+benchmarks/bench-tak.raku	3	rakupp-exe	same	0	0.0164	0.01	6752	268800588	3.72
+benchmarks/bench-tak.raku	3	rakudo	same	0	0.9234	0.93	154832	14864785898	3.72
+benchmarks/bench-tak.raku	3	rakupp	same	0	0.0643	0.05	13520	1219314476	3.72
+benchmarks/bench-tak.raku	3	mutsu	same	0	0.0331	0.02	38944	383018771	3.72
+benchmarks/bench-tak.raku	3	microraku	failed	2	0.4799	0.46	24480	7916036080	3.72
+benchmarks/bench-threads-serial.raku	0	rakupp-exe	bundled	0	0.3057	0.41	162160	43486933	
+benchmarks/bench-threads-serial.raku	1	rakudo	same	0	0.2430	0.27	166304	3970651131	3.58
+benchmarks/bench-threads-serial.raku	1	rakupp	same	0	0.0128	0	13008	116158978	3.58
+benchmarks/bench-threads-serial.raku	1	mutsu	same	0	0.0167	0	39984	106671640	3.58
+benchmarks/bench-threads-serial.raku	1	microraku	failed	2	0.3138	0.3	41856	4608500141	3.58
+benchmarks/bench-threads-serial.raku	1	rakupp-exe	same	0	0.0098	0	11152	114153519	3.58
+benchmarks/bench-threads-serial.raku	2	rakupp	same	0	0.0100	0	13040	115801224	3.58
+benchmarks/bench-threads-serial.raku	2	mutsu	same	0	0.0120	0	39968	106149030	3.58
+benchmarks/bench-threads-serial.raku	2	microraku	failed	2	0.3128	0.3	41760	4618871011	3.58
+benchmarks/bench-threads-serial.raku	2	rakupp-exe	same	0	0.0103	0	11184	114102479	3.58
+benchmarks/bench-threads-serial.raku	2	rakudo	same	0	0.2362	0.27	166000	3975966624	3.58
+benchmarks/bench-threads-serial.raku	3	mutsu	same	0	0.0124	0	39984	105980002	3.58
+benchmarks/bench-threads-serial.raku	3	microraku	failed	2	0.3156	0.3	41840	4623387966	3.58
+benchmarks/bench-threads-serial.raku	3	rakupp-exe	same	0	0.0143	0	11136	114719282	3.58
+benchmarks/bench-threads-serial.raku	3	rakudo	same	0	0.2310	0.26	166624	3969069869	3.58
+benchmarks/bench-threads-serial.raku	3	rakupp	same	0	0.0100	0	13008	115943420	3.58
+benchmarks/bench-threads.raku	0	rakupp-exe	bundled	0	0.3219	0.44	162192	44694343	
+benchmarks/bench-threads.raku	1	microraku	failed	2	0.3416	0.32	42544	4858623517	3.58
+benchmarks/bench-threads.raku	1	rakupp-exe	same	0	0.1285	0.38	11808	4613491076	3.58
+benchmarks/bench-threads.raku	1	rakudo	same	0	0.2067	0.28	267856	4188579935	3.58
+benchmarks/bench-threads.raku	1	rakupp	same	0	0.1245	0.38	14256	4644223498	3.58
+benchmarks/bench-threads.raku	1	mutsu	same	0	0.0178	0.01	46880	247903174	3.58
+benchmarks/bench-threads.raku	2	rakupp-exe	same	0	0.1247	0.38	11728	4635846369	3.58
+benchmarks/bench-threads.raku	2	rakudo	same	0	0.2026	0.28	254080	4179344412	3.46
+benchmarks/bench-threads.raku	2	rakupp	same	0	0.1448	0.42	14080	4585031673	3.46
+benchmarks/bench-threads.raku	2	mutsu	same	0	0.0144	0.01	46592	243834863	3.46
+benchmarks/bench-threads.raku	2	microraku	failed	2	0.3431	0.32	42624	4826751482	3.46
+benchmarks/bench-threads.raku	3	rakudo	same	0	0.2654	0.37	259088	4205166964	3.46
+benchmarks/bench-threads.raku	3	rakupp	same	0	0.2110	0.58	14384	4592135004	3.46
+benchmarks/bench-threads.raku	3	mutsu	same	0	0.0215	0.02	46880	246169740	3.46
+benchmarks/bench-threads.raku	3	microraku	failed	2	0.3917	0.37	44288	4835055997	3.46
+benchmarks/bench-threads.raku	3	rakupp-exe	same	0	0.1719	0.5	11808	4619888713	3.46
+benchmarks/bench-yaml-parse-big.raku	0	rakupp-exe	native	0	3.5097	3.6	372400	220817593	
+benchmarks/bench-yaml-parse-big.raku	1	rakupp	same	0	0.0363	0.02	24416	330837886	3.42
+benchmarks/bench-yaml-parse-big.raku	1	mutsu	same	0	0.0545	0.04	63840	482932636	3.42
+benchmarks/bench-yaml-parse-big.raku	1	microraku	failed	2	0.0054	0	2976	22236172	3.42
+benchmarks/bench-yaml-parse-big.raku	1	rakupp-exe	same	0	0.0233	0.01	20672	258080205	3.42
+benchmarks/bench-yaml-parse-big.raku	1	rakudo	same	0	0.2554	0.3	175760	3353878301	3.42
+benchmarks/bench-yaml-parse-big.raku	2	mutsu	same	0	0.0458	0.03	63888	462175419	3.42
+benchmarks/bench-yaml-parse-big.raku	2	microraku	failed	2	0.0057	0	2960	22010796	3.42
+benchmarks/bench-yaml-parse-big.raku	2	rakupp-exe	same	0	0.0223	0.01	20640	258063089	3.42
+benchmarks/bench-yaml-parse-big.raku	2	rakudo	same	0	0.2268	0.27	176128	3332930872	3.42
+benchmarks/bench-yaml-parse-big.raku	2	rakupp	same	0	0.0273	0.02	24480	324143895	3.42
+benchmarks/bench-yaml-parse-big.raku	3	microraku	failed	2	0.0053	0	2960	22278736	3.42
+benchmarks/bench-yaml-parse-big.raku	3	rakupp-exe	same	0	0.0211	0.01	20688	258621184	3.42
+benchmarks/bench-yaml-parse-big.raku	3	rakudo	same	0	0.2303	0.27	175344	3338722944	3.42
+benchmarks/bench-yaml-parse-big.raku	3	rakupp	same	0	0.0324	0.02	24560	326025893	3.42
+benchmarks/bench-yaml-parse-big.raku	3	mutsu	same	0	0.0461	0.03	63904	468215797	3.42
+benchmarks/bench-yaml-parse.raku	0	rakupp-exe	native	0	3.3893	3.48	372432	223969523	
+benchmarks/bench-yaml-parse.raku	1	rakupp-exe	same	0	0.0179	0.01	19424	172857220	3.23
+benchmarks/bench-yaml-parse.raku	1	rakudo	same	0	0.1871	0.22	176336	2952671819	3.23
+benchmarks/bench-yaml-parse.raku	1	rakupp	same	0	0.0208	0.01	23232	236629113	3.23
+benchmarks/bench-yaml-parse.raku	1	mutsu	same	0	0.0279	0.01	62688	268428573	3.23
+benchmarks/bench-yaml-parse.raku	1	microraku	failed	2	0.0051	0	3040	22002270	3.23
+benchmarks/bench-yaml-parse.raku	2	rakudo	same	0	0.1881	0.22	176224	2949962769	3.23
+benchmarks/bench-yaml-parse.raku	2	rakupp	same	0	0.0218	0.01	23344	235671707	3.23
+benchmarks/bench-yaml-parse.raku	2	mutsu	same	0	0.0281	0.01	62688	261233450	3.23
+benchmarks/bench-yaml-parse.raku	2	microraku	failed	2	0.0052	0	3024	21894703	3.23
+benchmarks/bench-yaml-parse.raku	2	rakupp-exe	same	0	0.0156	0.01	19440	173307722	3.23
+benchmarks/bench-yaml-parse.raku	3	rakupp	same	0	0.0206	0.01	23312	235904607	3.23
+benchmarks/bench-yaml-parse.raku	3	mutsu	same	0	0.0279	0.01	62688	261334393	3.23
+benchmarks/bench-yaml-parse.raku	3	microraku	failed	2	0.0050	0	3008	21816132	3.23
+benchmarks/bench-yaml-parse.raku	3	rakupp-exe	same	0	0.0157	0.01	19456	173351811	3.23
+benchmarks/bench-yaml-parse.raku	3	rakudo	same	0	0.1876	0.22	175712	2948153622	3.23
+benchmarks/debug-guard.raku	0	rakupp-exe	native	0	0.7776	0.87	230640	39782077	
+benchmarks/debug-guard.raku	1	mutsu	same	0	0.0154	0	40096	187144821	3.21
+benchmarks/debug-guard.raku	1	microraku	failed	1	0.0052	0	4768	23117487	3.21
+benchmarks/debug-guard.raku	1	rakupp-exe	same	0	0.0208	0.01	6928	437048880	3.21
+benchmarks/debug-guard.raku	1	rakudo	same	0	0.3467	0.36	157008	6513207081	3.21
+benchmarks/debug-guard.raku	1	rakupp	same	0	0.0213	0.01	12608	443440589	3.21
+benchmarks/debug-guard.raku	2	microraku	failed	1	0.0054	0	4768	23096670	3.21
+benchmarks/debug-guard.raku	2	rakupp-exe	same	0	0.0206	0.01	6976	436936834	3.21
+benchmarks/debug-guard.raku	2	rakudo	same	0	0.3536	0.36	156944	6511536259	3.21
+benchmarks/debug-guard.raku	2	rakupp	same	0	0.0217	0.01	12576	443476850	3.21
+benchmarks/debug-guard.raku	2	mutsu	same	0	0.0140	0	40048	186954889	3.21
+benchmarks/debug-guard.raku	3	rakupp-exe	same	0	0.0214	0.01	6992	436990898	3.21
+benchmarks/debug-guard.raku	3	rakudo	same	0	0.3507	0.37	156592	6520430202	3.21
+benchmarks/debug-guard.raku	3	rakupp	same	0	0.0219	0.01	12608	443417285	3.21
+benchmarks/debug-guard.raku	3	mutsu	same	0	0.0135	0	40080	186766614	3.21
+benchmarks/debug-guard.raku	3	microraku	failed	1	0.0053	0	4752	23210037	3.21
+benchmarks/fib.raku	0	rakupp-exe	native	0	0.8133	0.91	229968	37981407	
+benchmarks/fib.raku	1	rakudo	same	0	0.4880	0.5	153872	8601636256	3.21
+benchmarks/fib.raku	1	rakupp	same	0	0.0254	0.02	12464	471436552	3.21
+benchmarks/fib.raku	1	mutsu	same	0	0.0178	0.01	38688	182187702	3.21
+benchmarks/fib.raku	1	microraku	failed	2	0.4756	0.46	28192	7661156429	3.27
+benchmarks/fib.raku	1	rakupp-exe	same	0	0.0100	0	6656	107696692	3.27
+benchmarks/fib.raku	2	rakupp	same	0	0.0250	0.02	12528	471418136	3.27
+benchmarks/fib.raku	2	mutsu	same	0	0.0168	0.01	38704	181840511	3.27
+benchmarks/fib.raku	2	microraku	failed	2	0.4551	0.44	28176	7719746835	3.27
+benchmarks/fib.raku	2	rakupp-exe	same	0	0.0101	0	6672	108059434	3.27
+benchmarks/fib.raku	2	rakudo	same	0	0.4847	0.5	153952	8605184035	3.27
+benchmarks/fib.raku	3	mutsu	same	0	0.0170	0.01	38720	182078828	3.27
+benchmarks/fib.raku	3	microraku	failed	2	0.4506	0.44	28128	7676540316	3.27
+benchmarks/fib.raku	3	rakupp-exe	same	0	0.0102	0	6656	107606461	3.27
+benchmarks/fib.raku	3	rakudo	same	0	0.4886	0.5	154256	8610869085	3.27
+benchmarks/fib.raku	3	rakupp	same	0	0.0251	0.02	12464	471628805	3.27
+benchmarks/hash-access.raku	0	rakupp-exe	native	0	0.8082	0.9	232000	39154647	
+benchmarks/hash-access.raku	1	microraku	same	0	0.1231	0.11	43216	1732171832	3.27
+benchmarks/hash-access.raku	1	rakupp-exe	same	0	0.0093	0	8944	83364644	3.27
+benchmarks/hash-access.raku	1	rakudo	same	0	0.1320	0.15	153904	1897151261	3.27
+benchmarks/hash-access.raku	1	rakupp	same	0	0.0123	0	14064	132580532	3.27
+benchmarks/hash-access.raku	1	mutsu	same	0	0.0136	0	40544	94936265	3.27
+benchmarks/hash-access.raku	2	rakupp-exe	same	0	0.0097	0	8832	83527883	3.27
+benchmarks/hash-access.raku	2	rakudo	same	0	0.1300	0.15	154480	1891686837	3.27
+benchmarks/hash-access.raku	2	rakupp	same	0	0.0114	0	14016	132106914	3.27
+benchmarks/hash-access.raku	2	mutsu	same	0	0.0123	0	40560	94287738	3.41
+benchmarks/hash-access.raku	2	microraku	same	0	0.1129	0.1	43184	1729176181	3.41
+benchmarks/hash-access.raku	3	rakudo	same	0	0.1209	0.13	153872	1892087888	3.41
+benchmarks/hash-access.raku	3	rakupp	same	0	0.0109	0	14048	132216306	3.41
+benchmarks/hash-access.raku	3	mutsu	same	0	0.0117	0	40560	94227898	3.41
+benchmarks/hash-access.raku	3	microraku	same	0	0.1110	0.1	43184	1728923647	3.41
+benchmarks/hash-access.raku	3	rakupp-exe	same	0	0.0085	0	8880	83181384	3.41
+benchmarks/int-arith.raku	0	rakupp-exe	native	0	0.7576	0.86	227696	38506513	
+benchmarks/int-arith.raku	1	rakupp	same	0	0.0306	0.02	12400	520383067	3.41
+benchmarks/int-arith.raku	1	mutsu	same	0	0.0208	0.01	37616	339123410	3.41
+benchmarks/int-arith.raku	1	microraku	failed	2	0.3012	0.29	41088	4572309778	3.41
+benchmarks/int-arith.raku	1	rakupp-exe	same	0	0.0077	0	6784	65067501	3.41
+benchmarks/int-arith.raku	1	rakudo	same	0	0.8101	0.82	179888	17428566572	3.41
+benchmarks/int-arith.raku	2	mutsu	same	0	0.0190	0.01	37648	338869430	3.41
+benchmarks/int-arith.raku	2	microraku	failed	2	0.3005	0.29	41072	4575319964	3.46
+benchmarks/int-arith.raku	2	rakupp-exe	same	0	0.0077	0	6832	65075578	3.46
+benchmarks/int-arith.raku	2	rakudo	same	0	0.7993	0.81	179872	17423622072	3.46
+benchmarks/int-arith.raku	2	rakupp	same	0	0.0273	0.02	12400	520852815	3.46
+benchmarks/int-arith.raku	3	microraku	failed	2	0.2999	0.29	41136	4561048520	3.46
+benchmarks/int-arith.raku	3	rakupp-exe	same	0	0.0080	0	6832	65347936	3.46
+benchmarks/int-arith.raku	3	rakudo	same	0	0.8433	0.85	179824	17445074171	3.46
+benchmarks/int-arith.raku	3	rakupp	same	0	0.0279	0.02	12480	520790545	3.46
+benchmarks/int-arith.raku	3	mutsu	same	0	0.0217	0.01	37632	339385278	3.46
+benchmarks/method-call.raku	0	rakupp-exe	native	0	1.1047	1.2	256496	41584181	
+benchmarks/method-call.raku	1	rakupp-exe	same	0	0.0077	0	7632	39025214	3.46
+benchmarks/method-call.raku	1	rakudo	same	0	0.1610	0.19	169184	2396415280	3.46
+benchmarks/method-call.raku	1	rakupp	same	0	0.0080	0	13552	44899825	3.46
+benchmarks/method-call.raku	1	mutsu	same	0	0.0131	0	44368	69683525	3.46
+benchmarks/method-call.raku	1	microraku	same	0	0.2493	0.23	26752	3680463621	3.46
+benchmarks/method-call.raku	2	rakudo	same	0	0.1663	0.2	169072	2408331724	3.42
+benchmarks/method-call.raku	2	rakupp	same	0	0.0079	0	13536	44785410	3.42
+benchmarks/method-call.raku	2	mutsu	same	0	0.0115	0	44384	65079597	3.42
+benchmarks/method-call.raku	2	microraku	same	0	0.2458	0.23	26704	3683566691	3.42
+benchmarks/method-call.raku	2	rakupp-exe	same	0	0.0066	0	7552	38841871	3.42
+benchmarks/method-call.raku	3	rakupp	same	0	0.0074	0	13424	44704252	3.42
+benchmarks/method-call.raku	3	mutsu	same	0	0.0108	0	44368	65026091	3.42
+benchmarks/method-call.raku	3	microraku	same	0	0.2357	0.22	26656	3675725503	3.42
+benchmarks/method-call.raku	3	rakupp-exe	same	0	0.0064	0	7632	38760844	3.42
+benchmarks/method-call.raku	3	rakudo	same	0	0.1524	0.18	169088	2405827805	3.42
+benchmarks/num-arith.raku	0	rakupp-exe	native	0	0.7524	0.84	227392	51559165	
+benchmarks/num-arith.raku	1	mutsu	same	0	0.0278	0.02	37648	324473595	3.42
+benchmarks/num-arith.raku	1	microraku	failed	2	0.2623	0.25	41072	4099155025	3.42
+benchmarks/num-arith.raku	1	rakupp-exe	same	0	0.0205	0.01	6880	72498695	3.42
+benchmarks/num-arith.raku	1	rakudo	same	0	0.6974	0.71	153888	13256589788	3.42
+benchmarks/num-arith.raku	1	rakupp	same	0	0.0737	0.06	13472	711139713	3.42
+benchmarks/num-arith.raku	2	microraku	failed	2	0.2667	0.25	41168	4141742110	3.31
+benchmarks/num-arith.raku	2	rakupp-exe	same	0	0.0209	0.01	6944	72685335	3.31
+benchmarks/num-arith.raku	2	rakudo	same	0	0.6905	0.7	153600	13246852785	3.31
+benchmarks/num-arith.raku	2	rakupp	same	0	0.0737	0.06	13504	711058030	3.31
+benchmarks/num-arith.raku	2	mutsu	same	0	0.0258	0.01	37632	323883150	3.31
+benchmarks/num-arith.raku	3	rakupp-exe	same	0	0.0211	0.01	6928	72610675	3.31
+benchmarks/num-arith.raku	3	rakudo	same	0	0.6954	0.71	153808	13252016983	3.31
+benchmarks/num-arith.raku	3	rakupp	same	0	0.0779	0.07	13504	713286120	3.31
+benchmarks/num-arith.raku	3	mutsu	same	0	0.0263	0.01	37648	324376183	3.31
+benchmarks/num-arith.raku	3	microraku	failed	2	0.2675	0.25	41120	4103496781	3.31
+benchmarks/poly-call.raku	0	rakupp-exe	native	0	1.1902	1.29	261456	43895128	
+benchmarks/poly-call.raku	1	rakudo	same	0	0.1797	0.22	164208	2863053581	3.31
+benchmarks/poly-call.raku	1	rakupp	same	0	0.0200	0.01	13728	305367016	3.31
+benchmarks/poly-call.raku	1	mutsu	same	0	0.0214	0.01	44816	284416589	3.31
+benchmarks/poly-call.raku	1	microraku	same	0	0.1619	0.15	32960	2440405475	3.31
+benchmarks/poly-call.raku	1	rakupp-exe	same	0	0.0150	0.01	7824	200522262	3.31
+benchmarks/poly-call.raku	2	rakupp	same	0	0.0199	0.01	13728	305475383	3.31
+benchmarks/poly-call.raku	2	mutsu	same	0	0.0208	0.01	44800	283793455	3.31
+benchmarks/poly-call.raku	2	microraku	same	0	0.1589	0.15	32864	2430118303	3.20
+benchmarks/poly-call.raku	2	rakupp-exe	same	0	0.0152	0.01	7840	200708655	3.20
+benchmarks/poly-call.raku	2	rakudo	same	0	0.1805	0.22	166000	2995514459	3.20
+benchmarks/poly-call.raku	3	mutsu	same	0	0.0210	0.01	44816	283927746	3.20
+benchmarks/poly-call.raku	3	microraku	same	0	0.1591	0.15	32848	2428357472	3.20
+benchmarks/poly-call.raku	3	rakupp-exe	same	0	0.0151	0.01	7840	200676338	3.20
+benchmarks/poly-call.raku	3	rakudo	same	0	0.1805	0.22	164320	2853524228	3.20
+benchmarks/poly-call.raku	3	rakupp	same	0	0.0211	0.01	13792	305559717	3.20
+benchmarks/string-concat-mixed.raku	0	rakupp-exe	native	0	0.9468	1.02	234368	53902030	
+benchmarks/string-concat-mixed.raku	1	microraku	same	0	1.3298	1.31	37456	18587222115	3.20
+benchmarks/string-concat-mixed.raku	1	rakupp-exe	same	0	0.0084	0	8288	65013558	3.20
+benchmarks/string-concat-mixed.raku	1	rakudo	same	0	0.1430	0.15	263216	2153333665	3.20
+benchmarks/string-concat-mixed.raku	1	rakupp	same	0	0.0093	0	14880	82704931	3.20
+benchmarks/string-concat-mixed.raku	1	mutsu	same	0	0.0103	0	39376	72815552	3.20
+benchmarks/string-concat-mixed.raku	2	rakupp-exe	same	0	0.0077	0	8256	65001647	3.20
+benchmarks/string-concat-mixed.raku	2	rakudo	same	0	0.1411	0.15	263696	2147134018	3.20
+benchmarks/string-concat-mixed.raku	2	rakupp	same	0	0.0088	0	14880	82459568	3.20
+benchmarks/string-concat-mixed.raku	2	mutsu	same	0	0.0103	0	39392	72865615	3.20
+benchmarks/string-concat-mixed.raku	2	microraku	same	0	1.3889	1.36	37040	18702706238	3.91
+benchmarks/string-concat-mixed.raku	3	rakudo	same	0	0.1443	0.16	263584	2148167016	3.91
+benchmarks/string-concat-mixed.raku	3	rakupp	same	0	0.0095	0	14864	82777362	3.91
+benchmarks/string-concat-mixed.raku	3	mutsu	same	0	0.0102	0	39376	72888253	3.91
+benchmarks/string-concat-mixed.raku	3	microraku	same	0	1.3465	1.32	37312	18660061317	3.91
+benchmarks/string-concat-mixed.raku	3	rakupp-exe	same	0	0.0079	0	8256	65414657	3.91
+benchmarks/string-concat.raku	0	rakupp-exe	native	0	0.7829	0.87	228208	38667844	
+benchmarks/string-concat.raku	1	rakupp	same	0	0.0117	0	12880	99059459	3.91
+benchmarks/string-concat.raku	1	mutsu	same	0	0.0108	0	38048	78471995	3.91
+benchmarks/string-concat.raku	1	microraku	failed	2	5.1300	5.09	47792	71899266750	3.83
+benchmarks/string-concat.raku	1	rakupp-exe	same	0	0.0078	0	7376	66374152	3.83
+benchmarks/string-concat.raku	1	rakudo	same	0	0.1397	0.15	162288	2242472902	3.83
+benchmarks/string-concat.raku	2	mutsu	same	0	0.0123	0	38032	79060223	3.83
+benchmarks/string-concat.raku	2	microraku	failed	2	5.1172	5.09	47920	72134404380	3.61
+benchmarks/string-concat.raku	2	rakupp-exe	same	0	0.0075	0	7344	66217437	3.61
+benchmarks/string-concat.raku	2	rakudo	same	0	0.1395	0.15	161824	2245477984	3.61
+benchmarks/string-concat.raku	2	rakupp	same	0	0.0088	0	12864	99365345	3.56
+benchmarks/string-concat.raku	3	microraku	failed	2	4.9838	4.95	47264	71878511586	3.51
+benchmarks/string-concat.raku	3	rakupp-exe	same	0	0.0078	0	7344	66166896	3.51
+benchmarks/string-concat.raku	3	rakudo	same	0	0.1454	0.16	162400	2249469931	3.51
+benchmarks/string-concat.raku	3	rakupp	same	0	0.0111	0	12944	100048557	3.51
+benchmarks/string-concat.raku	3	mutsu	same	0	0.0107	0	38032	78645455	3.51
+benchmarks/time-parts.raku	0	rakupp-exe	native	0	0.8132	0.92	232720	41836539	
+benchmarks/time-parts.raku	1	rakupp-exe	same	0	0.0344	0.02	6960	674641845	3.51
+benchmarks/time-parts.raku	1	rakudo	same	0	0.7070	0.73	158416	13329351295	3.51
+benchmarks/time-parts.raku	1	rakupp	same	0	0.0328	0.02	12544	680773547	3.51
+benchmarks/time-parts.raku	1	mutsu	same	0	0.0175	0.01	38400	246755803	3.51
+benchmarks/time-parts.raku	1	microraku	failed	1	0.0052	0	4448	23234052	3.51
+benchmarks/time-parts.raku	2	rakudo	same	0	0.7056	0.73	159104	13334367599	3.51
+benchmarks/time-parts.raku	2	rakupp	same	0	0.0336	0.02	12480	680475721	3.51
+benchmarks/time-parts.raku	2	mutsu	same	0	0.0168	0.01	38384	246471755	3.51
+benchmarks/time-parts.raku	2	microraku	failed	1	0.0053	0	4448	22858018	3.51
+benchmarks/time-parts.raku	2	rakupp-exe	same	0	0.0324	0.02	6944	674891986	3.51
+benchmarks/time-parts.raku	3	rakupp	same	0	0.0329	0.02	12544	680578003	3.47
+benchmarks/time-parts.raku	3	mutsu	same	0	0.0168	0.01	38416	246376657	3.47
+benchmarks/time-parts.raku	3	microraku	failed	1	0.0053	0	4448	22985082	3.47
+benchmarks/time-parts.raku	3	rakupp-exe	same	0	0.0316	0.02	6944	674733636	3.47
+benchmarks/time-parts.raku	3	rakudo	same	0	0.7092	0.73	158896	13337289594	3.47
+benchmarks/word-count.raku	0	rakupp-exe	native	0	0.9329	1.03	239472	44206238	
+benchmarks/word-count.raku	1	mutsu	same	0	0.0423	0.03	41008	696645981	3.47
+benchmarks/word-count.raku	1	microraku	failed	2	0.3551	0.34	36224	6133764019	3.47
+benchmarks/word-count.raku	1	rakupp-exe	same	0	0.0211	0.01	7568	357980960	3.47
+benchmarks/word-count.raku	1	rakudo	same	0	0.2113	0.25	169360	3524576582	3.47
+benchmarks/word-count.raku	1	rakupp	same	0	0.0440	0.03	13296	875735409	3.47
+benchmarks/word-count.raku	2	microraku	failed	2	0.3477	0.34	36464	6115627798	3.47
+benchmarks/word-count.raku	2	rakupp-exe	same	0	0.0213	0.01	7568	358268724	3.47
+benchmarks/word-count.raku	2	rakudo	same	0	0.2073	0.24	164256	3448975739	3.47
+benchmarks/word-count.raku	2	rakupp	same	0	0.0434	0.03	13328	877068225	3.47
+benchmarks/word-count.raku	2	mutsu	same	0	0.0406	0.03	41008	696487308	3.47
+benchmarks/word-count.raku	3	rakupp-exe	same	0	0.0210	0.01	7568	359635464	3.47
+benchmarks/word-count.raku	3	rakudo	same	0	0.2097	0.24	164208	3433488883	3.47
+benchmarks/word-count.raku	3	rakupp	same	0	0.0439	0.03	13296	875653722	3.47
+benchmarks/word-count.raku	3	mutsu	same	0	0.0406	0.03	40992	696399470	3.47
+benchmarks/word-count.raku	3	microraku	failed	2	0.3470	0.33	36432	6112958830	3.35
+# finished=2026-12-27T15:40:17Z
