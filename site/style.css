@@ -47,21 +47,14 @@ footer { margin-top: 40px; font-size: 12px; color: #8a8a83 }
 .js .key:hover { color: #26261f }
 .key.off { color: #b4b4ac; text-decoration: line-through }
 .key.off .swatch { background: #d8d8d0 !important } /* beats the inline colour */
-.acts { display: none; white-space: nowrap }
-.js .acts { display: inline }
-.mini { font: inherit; font-size: 11px; color: #6c6c64; background: #f1f0ea;
-        border: 1px solid #e3e3de; border-radius: 4px; padding: 0 6px; margin-left: 4px;
-        cursor: pointer }
-.mini:hover { background: #e8e7df }
 g.s.off { display: none }
 
-/* the crosshair panel */
+/* the panel with the numbers of what is pointed at */
 .tip { position: absolute; top: 10px; pointer-events: none; display: none; z-index: 2;
        background: #fffdf7; border: 1px solid #d8d8d0; border-radius: 6px;
        box-shadow: 0 1px 6px rgba(38,38,31,0.12); padding: 6px 8px;
        font-size: 12px; line-height: 1.5; min-width: 150px; max-width: 330px }
 .tip-d { font-weight: 600; margin-bottom: 2px }
-.tip-d em { font-weight: 400; font-style: normal; color: #9a7d1f }
 .tip-r { display: flex; gap: 6px; align-items: baseline; white-space: nowrap }
 .tip-r .n { color: #55554e; overflow: hidden; text-overflow: ellipsis; max-width: 250px }
 .tip-r .v { margin-left: auto; font-variant-numeric: tabular-nums }
@@ -93,5 +86,5 @@ h3 { font-size: 16px; margin: 26px 0 4px }
 .spot { fill: transparent }
 .spot.on { fill: #26261f; fill-opacity: 0.05 }
 .pt.on * { stroke: #26261f; stroke-width: 2 }
-details { margin: 10px 0 18px }
-summary { cursor: pointer; color: #1d5b8c }
+.runs td { vertical-align: top }
+.runs .thin { font-size: 11.5px }

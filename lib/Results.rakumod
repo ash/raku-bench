@@ -140,6 +140,66 @@ sub changes(%old, %new, :$threshold = 0.05 --> List) is export {
     }).list
 }
 
+#| How many times faster one run was than an older one, for one engine: the
+#| geometric mean over the programs both answered. By instructions, or by
+#| seconds where the system counts none.
+sub faster(%old, %new, Str $engine) {
+    my @r;
+    for shared(%old, %new) -> $p {
+        my $a = %old<cell>{$p}{$engine} // next;
+        my $b = %new<cell>{$p}{$engine} // next;
+        next unless answered($a<verdict>) && answered($b<verdict>);
+        my $by = $a<instr> > 0 && $b<instr> > 0 ?? 'instr' !! 'wall';
+        @r.push: log($a{$by} / $b{$by}) if $a{$by} > 0 && $b{$by} > 0;
+    }
+    @r ?? exp(@r.sum / @r) !! Num
+}
+
+#| An engine's speed in every run of a history (oldest first) against its own
+#| first one, which is 1. Each run is compared with the one before it and the
+#| steps are multiplied, so a program that is added, edited or first answered
+#| later counts from then on and does not bend the line. A run without the
+#| engine, or without an answer from it, has no value.
+sub progress(@history, Str $engine --> List) is export {
+    my (%last, @index);
+    my $at = 1;
+    for @history -> %r {
+        unless answers-of(%r, $engine) { @index.push: Num; next }
+        if %last {
+            my $step = faster(%last, %r, $engine);
+            $at *= $step if $step.defined;
+        }
+        %last := %r;
+        @index.push: $at;
+    }
+    @index.list
+}
+
+#| The same for one program. Only the runs of the program as it is today count.
+sub program-progress(@history, Str $program, Str $engine --> List) is export {
+    my $today = @history.tail<source>{$program};
+    my $first;
+    @history.map(-> %r {
+        my $c = %r<cell>{$program}{$engine};
+        my $was = %r<source>{$program};
+        if $c && answered($c<verdict>) && (!$today || !$was || $was eq $today) {
+            my $by = $c<instr> > 0 ?? 'instr' !! 'wall';
+            $first //= [ $by, $c{$by} ];
+            $by eq $first[0] && $c{$by} > 0 ?? $first[1] / $c{$by} !! Num
+        }
+        else { Num }
+    }).list
+}
+
+#| How many programs an engine answered, or passed where the programs are tests
+sub answers-of(%run, Str $engine --> Int) is export {
+    my $speed = %run<check> eq 'output';
+    +%run<programs>.grep(-> $p {
+        my $c = %run<cell>{$p}{$engine};
+        $c && ($speed ?? answered($c<verdict>) !! $c<verdict> eq 'pass')
+    })
+}
+
 #| A new/old ratio in words: +3.1%, -12%, 5.2× more, 3.0× less
 sub change($x --> Str) is export {
     return '—' without $x;

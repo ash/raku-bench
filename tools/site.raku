@@ -1,11 +1,12 @@
-# Builds bench.raku.online from results/: a static site, one front page and one
-# page per run. No chart library and nothing fetched; a small script adds
-# hover and a switchable legend to the charts, which read without it too.
+# Builds bench.raku.online from results/: a static site, one front page, one
+# page per run and one per suite with its history. No chart library and nothing
+# fetched; a small script adds hover and a switchable legend to the charts,
+# which read without it too.
 #
 #   raku tools/site.raku [--out=site-build] [--results=DIR]
 #
-# The look and the line charts are those of eye.raku.online (ash/raku-eye); the
-# charts of a single run are lib/Plots.rakumod's.
+# The look is that of eye.raku.online (ash/raku-eye); the charts are
+# lib/Plots.rakumod's.
 
 use lib $*PROGRAM.absolute.IO.parent.parent.add('lib').Str;
 use Results;
@@ -16,88 +17,6 @@ my $repo = 'https://github.com/ash/raku-bench';
 
 sub esc(Str() $s) {
     $s.subst('&', '&amp;', :g).subst('<', '&lt;', :g).subst('>', '&gt;', :g).subst('"', '&quot;', :g)
-}
-
-# One line chart: x is the row index, labelled with dates; several series; and
-# vertical dashed markers where the environment changed under the series.
-#
-# The markup carries its own geometry (data-padl/-padr/-w/-dates) so the
-# crosshair can map a pointer back to a data index without re-deriving it, and
-# each series is a <g class="s"> the legend can switch off. With scripting off
-# the <title> children still answer a hover, one point at a time.
-my $chart-n = 0;
-sub chart(@dates, @series, :@marks = (), :$w = 680, :$h = 200, :$ymin is copy, :$ymax is copy, :$unit = '') {
-    my $n = +@dates;
-    return '<p class="thin">no data yet</p>' unless $n && @series;
-    my ($padl, $padr, $padt, $padb) = 46, 10, 8, 22;
-    my @all = @series.map({ .<values>.grep(*.defined) }).flat;
-    return '<p class="thin">no data yet</p>' unless @all;
-    $ymin //= @all.min;
-    $ymax //= @all.max;
-    if $ymax - $ymin < 1e-9 { $ymin -= 1; $ymax += 1 }
-    my $span = $ymax - $ymin;
-    my $floor = @all.min;
-    $ymin -= $span * 0.08;
-    $ymax += $span * 0.08;
-    # ratios and counts do not go negative; the breathing room below the lowest
-    # point should not invent an axis label that cannot happen
-    $ymin = 0 if $ymin < 0 && $floor >= 0;
-    my sub px($i) { $n == 1 ?? ($w + $padl - $padr) / 2 !! $padl + ($w - $padl - $padr) * $i / ($n - 1) }
-    my sub py($v) { $padt + ($h - $padt - $padb) * (1 - ($v - $ymin) / ($ymax - $ymin)) }
-    my $id = 'c' ~ $chart-n++;
-    my @svg;
-    @svg.push: qq[<svg viewBox="0 0 $w $h" role="img" style="width:100%;max-width:{$w}px"]
-             ~ qq[ data-padl="$padl" data-padr="$padr" data-w="$w" data-unit="{esc($unit)}"]
-             ~ qq[ data-dates="{esc(@dates.join('|'))}">];
-    # A flat integer series (1608 twice) rounds five gridlines to three distinct
-    # labels; a repeated one is noise, so the line stays and the text goes.
-    my $last-label = '';
-    for ^5 -> $g {
-        my $v = $ymin + ($ymax - $ymin) * $g / 4;
-        my $y = sprintf('%.1f', py($v));
-        @svg.push: qq[<line x1="$padl" y1="$y" x2="{$w - $padr}" y2="$y" stroke="#e3e3de" stroke-width="1"/>];
-        my $label = sprintf($v >= 1000 ?? '%.0f' !! '%.3g', $v) ~ $unit;
-        next if $label eq $last-label;
-        $last-label = $label;
-        @svg.push: qq[<text x="{$padl - 6}" y="{$y + 3.5}" text-anchor="end" font-size="10" fill="#8a8a83">{$label}</text>];
-    }
-    my $step = ($n / 7).ceiling max 1;
-    for ^$n -> $i {
-        next unless $i %% $step || $i == $n - 1;
-        @svg.push: qq[<text x="{sprintf('%.1f', px($i))}" y="{$h - 6}" text-anchor="{$n > 1 && $i == $n - 1 ?? 'end' !! 'middle'}" font-size="9" fill="#8a8a83">{@dates[$i].substr(2)}</text>];
-    }
-    # A <title> belongs to its own element: as a bare child of <svg> it became
-    # the tooltip for the entire chart instead of the marker it described.
-    for @marks -> $m {
-        my $x = sprintf('%.1f', px($m<i>));
-        @svg.push: qq[<g class="mark" data-i="{$m<i>}" data-text="{esc($m<text>)}">]
-                 ~ qq[<line x1="$x" y1="$padt" x2="$x" y2="{$h - $padb}" stroke="#c9a227" stroke-width="1" stroke-dasharray="3,3"/>]
-                 ~ qq[<title>{esc($m<text>)}</title></g>];
-    }
-    @svg.push: qq[<line class="guide" x1="0" y1="$padt" x2="0" y2="{$h - $padb}" stroke="#26261f" stroke-width="1" opacity="0.28" style="display:none"/>];
-    for @series -> %s {
-        my @defined = (^$n).grep({ %s<values>[$_].defined });
-        my @pts = @defined.map({ sprintf('%.1f,%.1f', px($_), py(%s<values>[$_])) });
-        @svg.push: qq[<g class="s" data-name="{esc(%s<name>)}" data-color="{%s<color>}">];
-        if @pts > 1 {
-            @svg.push: qq[<polyline points="{@pts.join(' ')}" fill="none" stroke="{%s<color>}" stroke-width="2"/>];
-        }
-        for @defined -> $i {
-            @svg.push: qq[<circle data-i="$i" data-v="{sprintf('%.4g', %s<values>[$i])}" cx="{sprintf('%.1f', px($i))}" cy="{sprintf('%.1f', py(%s<values>[$i]))}" r="2.6" fill="{%s<color>}"><title>{@dates[$i]}: {sprintf('%.4g', %s<values>[$i])}$unit — {esc(%s<name>)}</title></circle>];
-        }
-        @svg.push: '</g>';
-    }
-    # last, so it is the element the pointer actually lands on
-    @svg.push: qq[<rect class="hit" x="$padl" y="$padt" width="{$w - $padl - $padr}" height="{$h - $padt - $padb}" fill="transparent"/>];
-    @svg.push: '</svg>';
-    my $legend = @series.map({
-        qq[<button type="button" class="key" aria-pressed="true"><span class="swatch" style="background:{.<color>}"></span>{esc(.<name>)}</button>]
-    }).join(' ');
-    my $allnone = @series > 3
-        ?? qq[<span class="acts"><button type="button" class="mini" data-act="all">all</button><button type="button" class="mini" data-act="none">none</button></span>]
-        !! '';
-    # {…} rather than $legend$allnone: `$allnone</div>` is a hash subscript
-    qq[<div class="chart" id="$id">{@svg.join("\n")}<div class="legend">{$legend}{$allnone}</div></div>]
 }
 
 # A colour per engine that is the same on every page and in every chart: the
@@ -204,19 +123,119 @@ sub since-section(%old, %new --> Str) {
     END
 }
 
-sub when-of(%r --> Str) { "{%r<date>} {%r<stamp>.substr(11, 5).subst('-', ':')}" }
+sub history-page(%r --> Str) { "history/{%r<machine>}/{%r<suite>}.html" }
 
-# Every run of a suite on a machine, the newest first, each with its page
-sub all-runs(@history, @engines, &speed-of --> Str) {
-    my $speed = @history.tail<check> eq 'output';
-    my $rows = @history.reverse.map(-> %r {
-        qq[<tr><td><a href="{run-page(%r)}">{when-of(%r)}</a></td>] ~ @engines.map(-> $e {
-            my $v = !(%r<about>{$e}:exists) ?? '—' !! $speed ?? x2(speed-of(%r, $e)) !! (tally(%r){$e}<pass> // 0);
-            qq[<td class="num">{$v}</td>]
+# Every line is an engine against itself, so only the engine moves it
+my $PROGRESS-SAYS = 'How many times faster each engine is than in its own first run here, by instructions. 1× is where it started, and up is faster. A dashed line marks another build of Rakudo or another system; without one, Rakudo is the same build all along and shows how far the figures move by themselves.';
+
+# What a history's charts are drawn from
+sub history-of(@history, @engines, &value --> Hash) {
+    %( runs => @history, values => %( @engines.map(-> $e { $e => value($e).list }) ), marks => marks-of(@history, @engines[0]) )
+}
+
+# Where something other than the engines being compared changed: every "times
+# Rakudo" moves with a new Rakudo, and everything with a new system
+sub marks-of(@history, Str $ref --> Hash) {
+    my %m;
+    for 1 ..^ @history -> $i {
+        my ($a, $b) = @history[$i - 1], @history[$i];
+        my @what = ("another build of $ref" if build-id($a, $ref) ne build-id($b, $ref)),
+                   ("another system" if ($a<system> // '') ne ($b<system> // ''));
+        %m{$i} = @what.join(', ') if @what;
+    }
+    %m
+}
+
+# An older run counts with the programs that are still the same today, so a
+# suite that changes does not bend the line
+sub speeds(@history, Str $e) {
+    my %last = @history.tail;
+    @history.map(-> %r { my $x = speedup(%r, $e, 'instr', :programs(shared(%last, %r)))[0]; $x.defined && $x > 0 ?? $x !! Num }).list
+}
+
+# The build a run measured, without the words that are the same every time
+sub build-of(%r, Str $e --> Str) {
+    my $about = %r<about>{$e} // return '—';
+    my $v = $about.subst(/^ 'Welcome to Rakudo™ '/, '').subst(/^ ['Raku++' | 'mutsu'] ' '/, '')
+                  .subst(/ \s '(' \d\d\d\d '-' .*/, '').subst(/ ', compiling' .*/, '').subst(/ \s* '[' <[0..9 a..f]>+ ']' $/, '')
+                  .subst('no --version', '').subst(/ '.' $/, '');
+    my $id = build-id(%r, $e);
+    $v || ($id ?? "build $id" !! '—')
+}
+
+# The history of a suite on a machine: how each engine moved, as a whole and
+# program by program, and every run with its page
+sub the-history(@history --> Str) {
+    my %last = @history.tail;
+    my @engines = %last<engines>.list;
+    my $speed = %last<check> eq 'output';
+    my %answers = history-of(@history, @engines, -> $e { @history.map(-> %r { (%r<about>{$e}:exists) ?? answers-of(%r, $e) !! Int }) });
+    my $of = +%last<programs>;
+    my @parts;
+    if $speed {
+        my %own = history-of(@history, @engines, -> $e { progress(@history, $e) });
+        my @others = @engines.skip(1).list;
+        my %against = history-of(@history, @others, -> $e { speeds(@history, $e) });
+        # the programs that moved most, in any engine, come first
+        my @programs = %last<programs>.map(-> $p {
+            %( title => short($p), runs => @history, marks => marks-of(@history, @engines[0]),
+               values => %( @engines.map(-> $e { $e => program-progress(@history, $p, $e) }) ) )
+        }).sort(-> %h { -max(0, |%h<values>.values.map({ |.grep(*.defined).map({ .log.abs }) })), %h<title> }).list;
+        @parts.push: qq:to/PART/;
+        <h2>Progress</h2>
+        <p class="sub">$PROGRESS-SAYS Each run is compared with the one before it, on the programs that are the same in both.</p>
+        {timeline(%own, @engines, &colour, :label('How many times faster each engine is than in its first run'))}
+        <h2>Against Rakudo</h2>
+        <p class="sub">How many times faster than Rakudo in the same run, by instructions, on the programs that have not changed since.</p>
+        {timeline(%against, @others, &colour, :label('How many times faster than Rakudo each engine was in each run'))}
+        <h2>Programs answered</h2>
+        <p class="sub">How many of the programs gave the right answer, or one that cannot be checked.</p>
+        {timeline(%answers, @engines, &colour, :unit(''), :$of, :label('How many programs each engine answered in each run'))}
+        <h2>Program by program</h2>
+        <p class="sub">The first chart again for each program: every engine against its own first answer to it. All have the same scale, and the ones that moved most come first.</p>
+        {panels(@programs, @engines, &colour, :label('How many times faster each engine runs each program than in its first run'))}
+        PART
+    }
+    else {
+        @parts.push: qq:to/PART/;
+        <h2>Programs passed</h2>
+        {timeline(%answers, @engines, &colour, :unit(''), :$of, :label('How many programs each engine passed in each run'))}
+        PART
+    }
+    my $head = @engines.map({ qq[<th>{esc($_)}</th>] }).join;
+    my %x = @engines.map(-> $e { $e => $speed ?? speeds(@history, $e) !! () });
+    my $rows = @history.kv.reverse.map(-> %r, $i {
+        qq[<tr><td><a href="../../{run-page(%r)}">{when-of(%r)}</a></td>] ~ @engines.map(-> $e {
+            my $v = !(%r<about>{$e}:exists) ?? '—' !! $speed ?? x2(%x{$e}[$i]) !! answers-of(%r, $e);
+            qq[<td><b>{$v}</b><br><span class="thin">{esc(build-of(%r, $e))}</span></td>]
         }).join ~ '</tr>'
     }).join;
-    my $head = @engines.map({ qq[<th class="num">{esc($_)}</th>] }).join;
-    qq[<details><summary>All {+@history} runs</summary><p class="sub">{$speed ?? 'Speed by instructions, as in the chart.' !! 'Programs passed.'} Times are UTC.</p><div class="scroll"><table><thead><tr><th>run</th>{$head}</tr></thead><tbody>{$rows}</tbody></table></div></details>]
+    page("{%last<title>} — history", qq:to/END/, :base('../../'));
+    <h1>{esc(%last<title>)}: the history</h1>
+    <p class="sub">{+@history} runs on <b>{esc(%last<machine>)}</b> ({esc(%last<hardware> // '')}), from {@history[0]<date>} to {%last<date>}. <a href="../../{run-page(%last)}">The latest run</a>.</p>
+    {@parts.join("\n")}
+    <h2>Every run</h2>
+    <p class="sub">{$speed ?? 'Times Rakudo by instructions' !! 'Programs passed'}, and the build that was measured. Times are UTC. Every run stays here, with its raw file.</p>
+    <div class="scroll"><table class="runs"><thead><tr><th>run</th>{$head}</tr></thead><tbody>{$rows}</tbody></table></div>
+    END
+}
+
+# The front page's summary: one panel per suite that has run more than once
+sub progress-section(@histories --> Str) {
+    my @h = @histories.grep({ .elems > 1 && .[0]<check> eq 'output' });
+    return '' unless @h;
+    my @engines = @h.map({ |.tail<engines>.list }).unique.sort({ @order.first($_, :k) // 99, $_ }).list;
+    my @panels = @h.map(-> @history {
+        my %p = history-of(@history, @engines, -> $e { progress(@history, $e) });
+        %p<title> = @history.tail<title>.split(/ <[:(]> /)[0].trim;
+        %p
+    });
+    my $links = @h.map(-> @history { qq[<a href="{history-page(@history.tail)}">{esc(@history.tail<title>.split(/ <[:(]> /)[0].trim)}</a>] }).join(', ');
+    qq:to/END/;
+    <h3>Progress</h3>
+    <p class="sub">$PROGRESS-SAYS From {@h.map(*.[0]<date>).min} to {@h.map(*.tail<date>).max}. Every program and every run: {$links}.</p>
+    {panels(@panels, @engines, &colour, :columns(min(3, +@panels)), :deep(130), :label('How many times faster each engine is than in its first run, per suite'))}
+    END
 }
 
 sub the-run(%r, %before? --> Str) {
@@ -305,26 +324,16 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             }).join;
             my $chart = '';
             if @history > 1 {
-                # An older run counts with the programs that are still the same
-                # today, so a suite that changes does not bend the line
-                my &speed-of = -> %r, $e { speedup(%r, $e, 'instr', :programs(shared(%last, %r)))[0] };
-                my @engines = %last<engines>.list;
-                if $speed {
-                    my @dates = @history.map(*<date>);
-                    my @series = @engines.skip(1).map(-> $e {
-                        %( name => $e, color => colour($e), values => @history.map({ speed-of($_, $e) }).list )
-                    }).grep(*<values>.grep(*.defined));
-                    # every line is against the reference, so a new one moves them all
-                    my @marks = (1 ..^ @history).map(-> $i {
-                        my ($a, $b) = @history[$i - 1], @history[$i];
-                        my @what = ("another build of {@engines[0]}" if build-id($a, @engines[0]) ne build-id($b, @engines[0])),
-                                   ("another system" if $a<system> ne $b<system>);
-                        @what ?? %( i => $i, text => @what.join(', ') ) !! Empty
-                    });
-                    $chart = '<h3>Run by run</h3><p class="sub">Speed by instructions, Rakudo = 1, on the programs that have not changed since. A dashed line marks another build of Rakudo or another system.</p>'
-                           ~ chart(@dates, @series, :@marks, :unit('×'));
-                }
-                $chart ~= all-runs(@history, @engines, &speed-of);
+                my @others = %last<engines>.skip(1).list;
+                $chart = '<h3>Run by run</h3><p class="sub">'
+                       ~ ($speed ?? 'How many times faster than Rakudo, by instructions, on the programs that have not changed since. A dashed line marks another build of Rakudo or another system.' !! 'Programs passed.')
+                       ~ qq[ <a href="{history-page(%last)}">The whole history</a>.</p>]
+                       ~ ($speed
+                            ?? timeline(history-of(@history, @others, -> $e { speeds(@history, $e) }), @others, &colour, :label('How many times faster than Rakudo each engine was in each run'))
+                            !! timeline(history-of(@history, %last<engines>, -> $e { @history.map(-> %r { (%r<about>{$e}:exists) ?? answers-of(%r, $e) !! Int }) }), %last<engines>, &colour, :unit(''), :of(+%last<programs>), :label('How many programs each engine passed in each run')));
+                my $f = $o.add(history-page(%last));
+                mkdir $f.parent;
+                $f.spurt(the-history(@history));
             }
             @parts.push: qq:to/END/;
             <h3><a href="{run-page(%last)}">{esc(%last<title>)}</a></h3>
@@ -337,6 +346,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             END
         }
         my %any = @mine.tail;
+        @parts.unshift: progress-section(@suites.map(-> $s { @mine.grep(*<suite> eq $s).sort(*<stamp>).Array }));
         @sections.push: qq[<h2>{esc($m)} <span class="thin">{esc(%any<system> // '')}</span></h2>\n] ~ @parts.join("\n");
     }
 

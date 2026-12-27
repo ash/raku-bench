@@ -127,8 +127,26 @@ apart on a busy machine differed by at most 0.3% in instructions over a kernel
 suite, and by up to 27% in seconds. Fieldwork differed by up to 2%, and some of
 its programs by far more, because they work on random data. So an engine whose
 build is the same is the measure of how much of a change to believe.
-The site has the same comparison on each run's page, all the runs of a suite
-under its chart, and the chart itself.
+The site has the same comparison on each run's page.
+
+### Progress on the site
+
+A suite that has run more than once has a page with its history,
+`history/MACHINE/SUITE.html`, and the front page sums them up. All of it is
+drawn anew from every file in `results/`, so there is nothing else to keep:
+
+- **Progress**: each engine against its own first run, by instructions. Every
+  run is compared with the one before it, on the programs that are the same in
+  both, and the steps are multiplied (`progress` in `lib/Results.rakumod`).
+  Other engines do not move the line, and neither do programs that are added or
+  edited.
+- **Against Rakudo**: the times-faster figure of every run. A dashed line marks
+  another build of Rakudo or another system, which moves all of them.
+- **Programs answered**, or passed.
+- **Program by program**: a small chart for each, the ones that moved most first.
+- **Every run**, with the builds it measured.
+
+The x axis is time, so two runs of one evening sit side by side.
 
 Each run writes a new file in `results/MACHINE/`, where MACHINE is the name in
 `engines.conf`, such as `mac-m4` or `linux-ryzen7`. The file has the machine's hardware and

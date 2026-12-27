@@ -1,9 +1,10 @@
 unit module Plots;
 
-# The site's charts of one run: a strip (each program a dot, one row per
-# engine), a dot plot (each program a row) and a radial chart. All are plain
-# SVG with log scales. site/charts.js adds hover and a switchable legend; the
-# tables beside them carry the same numbers.
+# The site's charts. Of one run: a strip (each program a dot, one row per
+# engine), a dot plot (each program a row) and a radial chart. Of a history:
+# lines over time, and the same as a grid of small panels. All are plain SVG.
+# site/charts.js adds hover and a switchable legend; the tables beside them
+# carry the same numbers.
 
 use Results;
 
@@ -218,4 +219,159 @@ sub radial(%run, &colour --> Str) is export {
     }).join;
     frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="Seconds for each program as a radial chart, log scale: nearer the centre is faster">{$grid}{$shapes}{$labels}{@spots.join}</svg>],
           legend(@engines, &colour))
+}
+
+# ---- histories ----
+
+# Days since the epoch, from a results file's stamp, 2026-12-21T19-30-22
+sub day-of(%run --> Num) {
+    my ($date, $time) = %run<stamp>.split('T');
+    my ($h, $m, $s) = $time.split('-').map(+*);
+    (Date.new($date).daycount + ($h * 3600 + $m * 60 + $s) / 86400).Num
+}
+sub when-of(%run --> Str) is export { "{%run<date>} {%run<stamp>.substr(11, 5).subst('-', ':')}" }
+
+# Round numbers for an axis: steps of 1, 2 or 5 where it is short, and the
+# powers of ten where it is a long log one
+sub round-ticks($lo, $hi, Bool :$log = True) {
+    return ticks($lo, $hi) if $log && $hi / $lo > 5;
+    my $rough = ($hi - $lo) / 4;
+    my $ten = 10 ** $rough.log10.floor;
+    my $step = $ten * ((1, 2, 5).first({ $_ * $ten >= $rough }) // 10);
+    (($lo / $step).ceiling .. ($hi / $step).floor).map(* * $step)
+}
+sub brief($v --> Str) { $v >= 100 ?? $v.fmt('%.0f') !! $v.fmt('%.4g') }
+
+# The lines of one history inside a box. `values` has a list per engine, one
+# value per run; the x axis is time, so runs of one evening sit together.
+sub draw-lines(%h, @engines, &colour, &px, &py, :$r --> Str) {
+    @engines.map(-> $e {
+        my @v = %h<values>{$e}.list;
+        my @at = (^@v).grep({ @v[$_].defined }).map({ [ px($_), py(@v[$_]) ] });
+        my $line = @at > 1
+            ?? qq[<polyline points="{@at.map({ f1(.[0]) ~ ',' ~ f1(.[1]) }).join(' ')}" fill="none" stroke="{colour($e)}" stroke-width="2" stroke-linejoin="round"{$e.ends-with('-exe') ?? ' stroke-dasharray="6 4"' !! ''}/>]
+            !! '';
+        # a small panel marks only where a line ends
+        my @marks = $r >= 4 ?? @at !! @at.tail(1);
+        qq[<g class="s" data-name="{esc($e)}">{$line}{@marks.map({ mark($e, colour($e), .[0], .[1], $r) }).join}</g>]
+    }).join
+}
+
+# One upright band per run to point at, reaching halfway to its neighbours
+sub bands(%h, @engines, &px, $left, $right, $y, $height, Str $unit, Str $title = '' --> Str) {
+    my @runs = %h<runs>.list;
+    (^@runs).map(-> $i {
+        my $a = $i == 0       ?? $left  !! (px($i - 1) + px($i)) / 2;
+        my $b = $i == @runs - 1 ?? $right !! (px($i) + px($i + 1)) / 2;
+        my $vals = @engines.map(-> $e {
+            my $v = %h<values>{$e}[$i];
+            esc($e) ~ '=' ~ ($v.defined ?? ($unit eq '×' ?? times($v) !! ~$v) !! '–')
+        }).join('|');
+        my $note = (%h<marks> // {}){$i} // '';
+        qq[<rect class="spot" x="{f1($a)}" y="{f1($y)}" width="{f1(max($b - $a, 0))}" height="{f1($height)}" data-title="{esc(($title, when-of(@runs[$i]), $note).grep(*.chars).join(', '))}" data-vals="$vals"/>]
+    }).join
+}
+
+sub x-scale(%h, $left, $right) {
+    my @t = %h<runs>.map({ day-of($_) });
+    my ($from, $to) = @t[0], @t[*-1];
+    -> $i { $to > $from ?? $left + ($right - $left) * (@t[$i] - $from) / ($to - $from) !! ($left + $right) / 2 }
+}
+
+sub defined-values(%h, @engines) { @engines.map(-> $e { |%h<values>{$e}.grep(*.defined) }) }
+
+# The ends of a log axis for ratios. It never closes in on 1 by less than a
+# tenth either way, so that the noise of a run does not look like a change.
+sub ratio-ends(@all) { min(@all.min / 1.06, 0.9), max(@all.max * 1.06, 1.1) }
+
+#| Lines over time, one per engine. `%h` has `runs` (oldest first), `values`
+#| (per engine, one per run) and `marks` (run index to a note, drawn dashed).
+#| A ratio (`unit` is ×) gets a log axis, a count one from 0 to `$of`.
+sub timeline(%h, @engines, &colour, Str :$unit = '×', :$of, Str :$label = '' --> Str) is export {
+    my @all = defined-values(%h, @engines);
+    return '' unless @all;
+    my $log = $unit eq '×';
+    my ($w, $h, $left, $right, $top, $bottom) = 760, 250, 46, 128, 14, 28;
+    my ($lo, $hi) = $log ?? ratio-ends(@all) !! (0, max($of // 0, @all.max) * 1.04);
+    my &px = x-scale(%h, $left + 8, $w - $right - 8);
+    my $deep = $h - $top - $bottom;
+    my &py = $log ?? -> $v { $top + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) }
+                  !! -> $v { $top + $deep * (1 - $v / $hi) };
+
+    my $grid = round-ticks($lo, $hi, :$log).map(-> $t {
+        my $y = f1(py($t));
+        my $one = $log && ($t - 1).abs < 1e-9;
+        qq[<line x1="$left" x2="{$w - $right}" y1="$y" y2="$y" stroke="{$one ?? '#8a8a83' !! '#e3e3de'}"/>]
+        ~ qq[<text x="{$left - 7}" y="{f1($y + 4)}" text-anchor="end" font-size="11" fill="#6c6c64">{brief($t)}{$unit}</text>]
+    }).join;
+    # dates from the newest back, leaving out one that has no room
+    my $free = $w;
+    for (^%h<runs>).reverse -> $i {
+        next if px($i) > $free;
+        $free = px($i) - 74;
+        $grid ~= qq[<text x="{f1(px($i))}" y="{$h - 8}" text-anchor="middle" font-size="11" fill="#6c6c64">{%h<runs>[$i]<date>}</text>];
+    }
+    for (%h<marks> // {}).keys -> $i {
+        my $x = f1(px(+$i));
+        $grid ~= qq[<line x1="$x" x2="$x" y1="$top" y2="{$h - $bottom}" stroke="#c9a227" stroke-dasharray="3 3"/>];
+    }
+    # A line is named at its end where there is room, and counts that are the
+    # same share a name; the legend has them all
+    my @ends = @engines.map(-> $e { [ $e, %h<values>{$e}.grep(*.defined).tail ] }).grep(*[1].defined).list;
+    unless $log {
+        @ends = @ends.map(*[1]).unique.map(-> $v {
+            my @same = @ends.grep(*[1] == $v).map(*[0]);
+            [ @same == 1 ?? @same[0] !! "{+@same} engines", $v ]
+        }).list;
+    }
+    my @taken;
+    my $names = @ends.sort({ $log ?? -.[1].log.abs !! -.[1] }).map(-> $n {
+        my $y = py($n[1]);
+        next if @taken.first({ ($_ - $y).abs < 13 });
+        @taken.push: $y;
+        qq[<text x="{$w - $right + 4}" y="{f1($y + 4)}" font-size="11.5" fill="#45453d">{esc($n[0])} <tspan font-weight="600" fill="#26261f">{$log ?? times($n[1]) !! $n[1]}</tspan></text>]
+    }).join;
+    frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$grid}{draw-lines(%h, @engines, &colour, &px, &py, :r(4.5))}{$names}{bands(%h, @engines, &px, $left, $w - $right, $top, $deep, $unit)}</svg>],
+          legend(@engines, &colour))
+}
+
+#| Many histories side by side on one scale. Each has a `title`, `runs` and
+#| `values`, as in timeline; all are ratios.
+sub panels(@h, @engines, &colour, Int :$columns = 4, :$deep = 62, Str :$label = '' --> Str) is export {
+    my @all = @h.map({ |defined-values($_, @engines) });
+    return '' unless @all;
+    my ($w, $left, $gap, $head) = 760, 40, 14, 22;
+    my $dated = $columns < 4;          # room for the dates under each panel
+    my $foot = $dated ?? 26 !! 14;
+    my $wide = ($w - $left - $gap * ($columns - 1)) / $columns;
+    my $tall = $head + $deep + $foot;
+    my ($lo, $hi) = ratio-ends(@all);
+    my @ticks = round-ticks($lo, $hi).list;
+    @ticks = @ticks.grep({ ($_ - 1).abs < 1e-9 || $_ == @ticks[0] | @ticks[*-1] }) if $deep < 90 && @ticks > 4;
+    my $svg = @h.kv.map(-> $i, %h {
+        my $x0 = $left + ($i % $columns) * ($wide + $gap);
+        my $y0 = ($i div $columns) * $tall + $head;
+        my &px = x-scale(%h, $x0 + 4, $x0 + $wide - 6);
+        my &py = -> $v { $y0 + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) };
+        my $grid = @ticks.map(-> $t {
+            my $y = f1(py($t));
+            qq[<line x1="{f1($x0)}" x2="{f1($x0 + $wide)}" y1="$y" y2="$y" stroke="{($t - 1).abs < 1e-9 ?? '#b4b4ac' !! '#eeeee8'}"/>]
+            ~ ($i %% $columns ?? qq[<text x="{$left - 6}" y="{f1($y + 3.5)}" text-anchor="end" font-size="10" fill="#6c6c64">{brief($t)}×</text>] !! '')
+        }).join;
+        for (%h<marks> // {}).keys -> $m {
+            my $x = f1(px(+$m));
+            $grid ~= qq[<line x1="$x" x2="$x" y1="{f1($y0)}" y2="{f1($y0 + $deep)}" stroke="#c9a227" stroke-dasharray="3 3"/>];
+        }
+        if $dated {
+            $grid ~= qq[<text x="{f1($x0)}" y="{f1($y0 + $deep + 15)}" font-size="10.5" fill="#6c6c64">{%h<runs>[0]<date>}</text>]
+                   ~ qq[<text x="{f1($x0 + $wide)}" y="{f1($y0 + $deep + 15)}" text-anchor="end" font-size="10.5" fill="#6c6c64">{%h<runs>.tail<date>}</text>];
+        }
+        my $name = %h<title>;
+        $name = $name.substr(0, 27) ~ '…' if $columns > 3 && $name.chars > 28;
+        qq[<text x="{f1($x0)}" y="{f1($y0 - 7)}" font-size="{$columns > 3 ?? 11 !! 12.5}" fill="#26261f">{esc($name)}</text>]
+        ~ $grid ~ draw-lines(%h, @engines, &colour, &px, &py, :r(3))
+        ~ bands(%h, @engines, &px, $x0, $x0 + $wide, $y0 - $head + 4, $deep + $head - 4, '×', %h<title>)
+    }).join;
+    my $h = ceiling(@h / $columns) * $tall;
+    frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$svg}</svg>], legend(@engines, &colour))
 }
