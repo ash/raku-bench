@@ -157,7 +157,7 @@ sub speeds(@history, Str $e) {
 # The build a run measured, without the words that are the same every time
 sub build-of(%r, Str $e --> Str) {
     my $about = %r<about>{$e} // return '—';
-    my $v = $about.subst(/^ 'Welcome to Rakudo™ '/, '').subst(/^ ['Raku++' | 'mutsu'] ' '/, '')
+    my $v = $about.subst(/^ 'Welcome to Rakudo™ ' (<-[,\s]>+) .*/, { ~$0 }).subst(', checkout at ', ', ').subst(/^ ['Raku++' | 'mutsu'] ' '/, '')
                   .subst(/ \s '(' \d\d\d\d '-' .*/, '').subst(/ ', compiling' .*/, '').subst(/ \s* '[' <[0..9 a..f]>+ ']' $/, '')
                   .subst('no --version', '').subst(/ '.' $/, '');
     my $id = build-id(%r, $e);
