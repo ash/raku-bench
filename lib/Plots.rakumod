@@ -15,6 +15,9 @@ sub f1($v --> Str) { $v.fmt('%.1f') }
 sub short(Str $program --> Str) is export { $program.IO.basename.subst(/'.raku'$/, '') }
 sub times($x --> Str) { $x.fmt($x >= 100 ?? '%.0f' !! $x >= 10 ?? '%.1f' !! '%.2f') ~ '×' }
 
+# Seconds, then the second measure where there is one
+sub both($s, $x, &say = &seconds --> Str) { say($s) ~ ' s' ~ ($x.defined ?? ' · ' ~ times($x) !! '') }
+
 # Each engine has a shape as well as a colour, so neither has to be told
 # apart by colour alone
 my %shape = rakudo => 'square', rakupp => 'disc', rakupp-exe => 'ring',
@@ -57,34 +60,48 @@ sub wall-of(%run, $p, $e) {
 
 sub answers(%run, @engines) { @engines.grep(-> $e { %run<programs>.first({ wall-of(%run, $_, $e).defined }) }).list }
 
-#| Hover text for one program: every engine's seconds, or why it has none
+#| Hover text for one program: every engine's seconds and how many times faster
+#| than the reference that is, or why it has none
 sub values-of(%run, $p, @engines --> Str) {
+    my $ref = %run<engines>[0];
+    my $base = wall-of(%run, $p, $ref);
     @engines.map(-> $e {
         my $c = %run<cell>{$p}{$e};
         my $v = wall-of(%run, $p, $e);
-        esc($e) ~ '=' ~ ($v.defined ?? seconds($v) ~ ' s' !! esc($c ?? $c<verdict> !! 'not run'))
+        esc($e) ~ '=' ~ ($v.defined ?? both($v, $e ne $ref && $base.defined ?? $base / $v !! Num) !! esc($c ?? $c<verdict> !! 'not run'))
     }).join('|')
 }
 
-#| One row per engine, one dot per program: how many times faster than the
-#| reference. The upright bar is the geometric mean.
-sub strip(%run, &colour --> Str) is export {
+# An engine's mean seconds and how many times faster than the reference that
+# is. An engine that answered too few for a mean has only the second, over the
+# programs it shares with the reference.
+sub means(%run, $e, @common) is export {
+    my $s = mean-seconds(%run, $e, @common);
+    my $x = $s.defined ?? speedup(%run, $e, 'wall', :programs(@common))[0] !! speedup(%run, $e, 'wall')[0];
+    ($s, $x.defined && $x > 0 ?? $x !! Num)
+}
+
+#| One row per engine, one dot per program: its seconds, or how many times
+#| faster than the reference it ran (`:ratio`, without a row for the reference).
+#| The upright bar is the geometric mean over the programs all engines answered.
+sub strip(%run, &colour, Bool :$ratio = False --> Str) is export {
     my $ref = %run<engines>[0];
-    my @others = %run<engines>.skip(1).list;
+    my @others = $ratio ?? %run<engines>.skip(1).list !! %run<engines>.list;
+    my @common = common([%run,]);
     my %dots;
     for @others -> $e {
         %dots{$e} = %run<programs>.map(-> $p {
             my $a = wall-of(%run, $p, $ref);
             my $b = wall-of(%run, $p, $e);
-            $a.defined && $b.defined ?? [ $p, $a / $b ] !! Empty
+            $b.defined && ($a.defined || !$ratio) ?? [ $p, $ratio ?? $a / $b !! $b ] !! Empty
         }).sort({ .[1], .[0] }).list;
     }
     my @all = @others.map({ |%dots{$_}.map(*[1]) });
     return '' unless @all;
 
-    my ($w, $left, $right, $top) = 760, 104, 84, 22;
-    my $lo = min(@all.min / 1.25, 0.8);
-    my $hi = max(@all.max * 1.25, 1.25);
+    my ($w, $left, $right, $top) = 760, 104, 100, 22;
+    my ($lo, $hi) = @all.min / 1.25, @all.max * 1.25;
+    ($lo, $hi) = min($lo, 0.8), max($hi, 1.25) if $ratio;
     my sub px($v) { $left + ($w - $left - $right) * ($v / $lo).log / ($hi / $lo).log }
 
     my $y = $top;
@@ -105,15 +122,17 @@ sub strip(%run, &colour --> Str) is export {
         my $n = +@placed;
         my $s = qq[<text x="{$left - 12}" y="{f1($mid + 4)}" text-anchor="end" font-size="12" fill="#26261f">{esc($e)}</text>];
         if $n {
-            my ($mean) = speedup(%run, $e, 'wall');
-            my $mx = f1(px($mean));
-            $s ~= qq[<line x1="$mx" x2="$mx" y1="{f1($y + 3)}" y2="{f1($y + $h - 3)}" stroke="{colour($e)}" stroke-width="7" stroke-opacity="0.22"/>];
+            my ($s-mean, $x-mean) = means(%run, $e, @common);
+            my $mean = $ratio ?? $x-mean !! $s-mean;
+            my $mx = $mean.defined ?? f1(px($mean)) !! '';
+            $s ~= qq[<line x1="$mx" x2="$mx" y1="{f1($y + 3)}" y2="{f1($y + $h - 3)}" stroke="{colour($e)}" stroke-width="7" stroke-opacity="0.22"/>] if $mx;
             $s ~= @placed.map(-> $q {
                 my $p = $q[2][0];
-                qq[<g class="pt" data-x="{f1($q[0])}" data-y="{f1($mid + 10 * $q[1])}" data-title="{esc(short($p))}: {times($q[2][1])}" data-vals="{values-of(%run, $p, [$ref, $e])}">{mark($e, colour($e), $q[0], $mid + 10 * $q[1], 4.5)}</g>]
+                qq[<g class="pt" data-x="{f1($q[0])}" data-y="{f1($mid + 10 * $q[1])}" data-title="{esc(short($p))}" data-vals="{values-of(%run, $p, [$ref, $e].unique)}">{mark($e, colour($e), $q[0], $mid + 10 * $q[1], 4.5)}</g>]
             }).join;
-            $s ~= qq[<text x="{$w - $right + 12}" y="{f1($mid - 1)}" font-size="14" font-weight="600" fill="#26261f">{times($mean)}</text>];
-            $s ~= qq[<text x="{$w - $right + 12}" y="{f1($mid + 13)}" font-size="10.5" fill="#6c6c64">{$n} of {+%run<programs>}</text>];
+            $s ~= qq[<text x="{$w - $right + 12}" y="{f1($mid - 1)}" font-size="14" font-weight="600" fill="#26261f">{$mean.defined && !$ratio ?? mean-of($mean) ~ ' s' !! $x-mean.defined ?? times($x-mean) !! '—'}</text>];
+            my $second = !$ratio && $mean.defined && $e ne $ref ?? times($x-mean) ~ ' · ' !! '';
+            $s ~= qq[<text x="{$w - $right + 12}" y="{f1($mid + 13)}" font-size="10.5" fill="#6c6c64">{$second}{$n} of {+%run<programs>}</text>];
         }
         else {
             $s ~= qq[<text x="{$left + 8}" y="{f1($mid + 4)}" font-size="12" fill="#6c6c64" stroke="#fff" stroke-width="5" paint-order="stroke">no program answered</text>];
@@ -125,12 +144,12 @@ sub strip(%run, &colour --> Str) is export {
 
     my $grid = ticks($lo, $hi).map(-> $t {
         my $x = f1(px($t));
-        my $one = $t == 1;
+        my $one = $ratio && $t == 1;
         qq[<line x1="$x" x2="$x" y1="$top" y2="{f1($y)}" stroke="{$one ?? '#26261f' !! '#e3e3de'}" stroke-width="{$one ?? 1.5 !! 1}"/>]
-        ~ qq[<text x="$x" y="{f1($y + 16)}" text-anchor="middle" font-size="11" fill="#6c6c64">{plain($t)}×</text>]
+        ~ qq[<text x="$x" y="{f1($y + 16)}" text-anchor="middle" font-size="11" fill="#6c6c64">{plain($t)}{$ratio ?? '×' !! ' s'}</text>]
         ~ ($one ?? qq[<text x="$x" y="{$top - 8}" text-anchor="middle" font-size="11" fill="#26261f">{esc($ref)}</text>] !! '')
     }).join;
-    frame(qq[<svg viewBox="0 0 $w {f1($y + 24)}" role="img" aria-label="How many times faster than {esc($ref)} each engine ran each program">{$grid}{@rows.join}</svg>])
+    frame(qq[<svg viewBox="0 0 $w {f1($y + 24)}" role="img" aria-label="{$ratio ?? "How many times faster than {esc($ref)} each engine ran each program" !! 'Seconds each engine took for each program, on a log scale'}">{$grid}{@rows.join}</svg>])
 }
 
 #| One row per program, slowest on the reference first: every engine's seconds
@@ -242,20 +261,55 @@ sub round-ticks($lo, $hi, Bool :$log = True) {
 }
 sub brief($v --> Str) { $v >= 100 ?? $v.fmt('%.0f') !! $v.fmt('%.4g') }
 
+# The runs of a history that other work disturbed, as stretches of neighbours
+sub busy-stretches(%h --> List) {
+    my @out;
+    for %h<runs>.list.kv -> $i, %r {
+        next unless busy(%r);
+        if @out && @out.tail[1] == $i - 1 { @out.tail[1] = $i } else { @out.push: [ $i, $i ] }
+    }
+    @out.list
+}
+
+# A grey band behind them, for the charts in seconds; named where there is room
+sub busy-bands(%h, &px, $y, $height, $size = 0 --> Str) {
+    busy-stretches(%h).map(-> $b {
+        my ($a, $z) = px($b[0]) - 6, px($b[1]) + 6;
+        qq[<rect x="{f1($a)}" y="{f1($y)}" width="{f1($z - $a)}" height="{f1($height)}" fill="#efeee8"/>]
+        ~ ($size ?? qq[<text x="{f1($z + 3)}" y="{f1($y + $height - 4)}" font-size="$size" fill="#8a8a83">busy</text>] !! '')
+    }).join
+}
+
 # The lines of one history inside a box. `values` has a list per engine, one
-# value per run; the x axis is time, so runs of one evening sit together.
-sub draw-lines(%h, @engines, &colour, &px, &py, :$r --> Str) {
+# value per run; the x axis is time, so runs of one evening sit together. In
+# seconds a line from or to a run on a busy machine is pale: its slope is
+# mostly the machine's.
+sub draw-lines(%h, @engines, &colour, &px, &py, :$r, Bool :$seconds = False --> Str) {
+    my @pale = %h<runs>.map({ $seconds && busy($_) });
     @engines.map(-> $e {
         my @v = %h<values>{$e}.list;
-        my @at = (^@v).grep({ @v[$_].defined }).map({ [ px($_), py(@v[$_]) ] });
-        my $line = @at > 1
-            ?? qq[<polyline points="{@at.map({ f1(.[0]) ~ ',' ~ f1(.[1]) }).join(' ')}" fill="none" stroke="{colour($e)}" stroke-width="2" stroke-linejoin="round"{$e.ends-with('-exe') ?? ' stroke-dasharray="6 4"' !! ''}/>]
-            !! '';
+        my @at = (^@v).grep({ @v[$_].defined }).map({ [ px($_), py(@v[$_]), @pale[$_] ] });
+        my sub path(@p, $pale) {
+            qq[<polyline points="{@p.map({ f1(.[0]) ~ ',' ~ f1(.[1]) }).join(' ')}" fill="none" stroke="{colour($e)}" stroke-width="2" stroke-linejoin="round"{$pale ?? ' stroke-opacity="0.35"' !! ''}{$e.ends-with('-exe') ?? ' stroke-dasharray="6 4"' !! ''}/>]
+        }
+        my $line = '';
+        if @at > 1 {
+            my @part = @at[0],;
+            for 1 ..^ @at -> $i {
+                @part.push: @at[$i];
+                my $pale = @at[$i - 1][2] || @at[$i][2];
+                my $next = $i + 1 < @at ?? (@at[$i][2] || @at[$i + 1][2]) !! !$pale;
+                if $pale != $next { $line ~= path(@part, $pale); @part = @at[$i],; }
+            }
+        }
         # a small panel marks only where a line ends
         my @marks = $r >= 4 ?? @at !! @at.tail(1);
         qq[<g class="s" data-name="{esc($e)}">{$line}{@marks.map({ mark($e, colour($e), .[0], .[1], $r) }).join}</g>]
     }).join
 }
+
+# A value of a history in words
+sub shown($v, Str $unit, $x = Num --> Str) { $unit eq '×' ?? times($v) !! $unit eq ' s' ?? both($v, $x, &mean-of) !! ~$v }
 
 # One upright band per run to point at, reaching halfway to its neighbours
 sub bands(%h, @engines, &px, $left, $right, $y, $height, Str $unit, Str $title = '' --> Str) {
@@ -265,9 +319,9 @@ sub bands(%h, @engines, &px, $left, $right, $y, $height, Str $unit, Str $title =
         my $b = $i == @runs - 1 ?? $right !! (px($i) + px($i + 1)) / 2;
         my $vals = @engines.map(-> $e {
             my $v = %h<values>{$e}[$i];
-            esc($e) ~ '=' ~ ($v.defined ?? ($unit eq '×' ?? times($v) !! ~$v) !! '–')
+            esc($e) ~ '=' ~ ($v.defined ?? shown($v, $unit, (%h<ratios>{$e} // [])[$i]) !! '–')
         }).join('|');
-        my $note = (%h<marks> // {}){$i} // '';
+        my $note = ((%h<marks> // {}){$i}, ('busy machine' if $unit eq ' s' && busy(@runs[$i]))).grep(*.defined).join(', ');
         qq[<rect class="spot" x="{f1($a)}" y="{f1($y)}" width="{f1(max($b - $a, 0))}" height="{f1($height)}" data-title="{esc(($title, when-of(@runs[$i]), $note).grep(*.chars).join(', '))}" data-vals="$vals"/>]
     }).join
 }
@@ -278,29 +332,42 @@ sub x-scale(%h, $left, $right) {
     -> $i { $to > $from ?? $left + ($right - $left) * (@t[$i] - $from) / ($to - $from) !! ($left + $right) / 2 }
 }
 
+# The engines that have a value somewhere in these histories, for the legend
+sub drawn(@h, @engines) { @engines.grep(-> $e { @h.first({ .<values>{$e}.first(*.defined).defined }) }).list }
+
 sub defined-values(%h, @engines) { @engines.map(-> $e { |%h<values>{$e}.grep(*.defined) }) }
 
 # The ends of a log axis for ratios. It never closes in on 1 by less than a
 # tenth either way, so that the noise of a run does not look like a change.
 sub ratio-ends(@all) { min(@all.min / 1.06, 0.9), max(@all.max * 1.06, 1.1) }
 
+# The same for seconds, which are never drawn over less than a factor of two
+sub second-ends(@all) {
+    my $spare = max(1.12, (2 / (@all.max / @all.min)).sqrt);
+    @all.min / $spare, @all.max * $spare
+}
+
 #| Lines over time, one per engine. `%h` has `runs` (oldest first), `values`
 #| (per engine, one per run) and `marks` (run index to a note, drawn dashed).
-#| A ratio (`unit` is ×) gets a log axis, a count one from 0 to `$of`.
-sub timeline(%h, @engines, &colour, Str :$unit = '×', :$of, Str :$label = '' --> Str) is export {
+#| Seconds (`unit` is ' s') and ratios (×) get a log axis, a count one from 0 to
+#| `$of`. With seconds, `ratios` in `%h` is the second measure.
+sub timeline(%h, @all-engines, &colour, Str :$unit = '×', :$of, Str :$label = '' --> Str) is export {
+    my @engines = drawn([%h,], @all-engines);
     my @all = defined-values(%h, @engines);
     return '' unless @all;
-    my $log = $unit eq '×';
-    my ($w, $h, $left, $right, $top, $bottom) = 760, 250, 46, 128, 14, 28;
-    my ($lo, $hi) = $log ?? ratio-ends(@all) !! (0, max($of // 0, @all.max) * 1.04);
+    my $seconds = $unit eq ' s';
+    my $log = $seconds || $unit eq '×';
+    my ($w, $h, $left, $right, $top, $bottom) = 760, 250, 46, ($seconds ?? 172 !! 128), 14, 28;
+    my ($lo, $hi) = $seconds ?? second-ends(@all) !! $log ?? ratio-ends(@all) !! (0, max($of // 0, @all.max) * 1.04);
     my &px = x-scale(%h, $left + 8, $w - $right - 8);
     my $deep = $h - $top - $bottom;
     my &py = $log ?? -> $v { $top + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) }
                   !! -> $v { $top + $deep * (1 - $v / $hi) };
 
-    my $grid = round-ticks($lo, $hi, :$log).map(-> $t {
+    my $grid = $seconds ?? busy-bands(%h, &px, $top, $deep, 11) !! '';
+    $grid ~= round-ticks($lo, $hi, :$log).map(-> $t {
         my $y = f1(py($t));
-        my $one = $log && ($t - 1).abs < 1e-9;
+        my $one = $unit eq '×' && ($t - 1).abs < 1e-9;
         qq[<line x1="$left" x2="{$w - $right}" y1="$y" y2="$y" stroke="{$one ?? '#8a8a83' !! '#e3e3de'}"/>]
         ~ qq[<text x="{$left - 7}" y="{f1($y + 4)}" text-anchor="end" font-size="11" fill="#6c6c64">{brief($t)}{$unit}</text>]
     }).join;
@@ -324,39 +391,47 @@ sub timeline(%h, @engines, &colour, Str :$unit = '×', :$of, Str :$label = '' --
             [ @same == 1 ?? @same[0] !! "{+@same} engines", $v ]
         }).list;
     }
-    my @taken;
-    my $names = @ends.sort({ $log ?? -.[1].log.abs !! -.[1] }).map(-> $n {
-        my $y = py($n[1]);
-        next if @taken.first({ ($_ - $y).abs < 13 });
-        @taken.push: $y;
-        qq[<text x="{$w - $right + 4}" y="{f1($y + 4)}" font-size="11.5" fill="#45453d">{esc($n[0])} <tspan font-weight="600" fill="#26261f">{$log ?? times($n[1]) !! $n[1]}</tspan></text>]
+    # names that would overlap move apart, down first and then up from the bottom
+    @ends = @ends.sort({ py(.[1]) }).list;
+    my @y = @ends.map({ py(.[1]) });
+    for 1 ..^ @y -> $i { @y[$i] = max(@y[$i], @y[$i - 1] + 13) }
+    @y[*-1] = min(@y[*-1], $h - $bottom) if @y;
+    for (0 ..^ @y - 1).reverse -> $i { @y[$i] = min(@y[$i], @y[$i + 1] - 13) }
+    my $names = @ends.kv.map(-> $i, $n {
+        my $x = (%h<ratios>{$n[0]} // []).grep(*.defined).tail;
+        my $said = $seconds
+            ?? qq[<tspan font-weight="600" fill="#26261f">{mean-of($n[1])} s</tspan>{$x.defined ?? ' · ' ~ times($x) !! ''}]
+            !! qq[<tspan font-weight="600" fill="#26261f">{shown($n[1], $unit)}</tspan>];
+        qq[<text x="{$w - $right + 4}" y="{f1(@y[$i] + 4)}" font-size="11.5" fill="#45453d">{esc($n[0])} {$said}</text>]
     }).join;
-    frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$grid}{draw-lines(%h, @engines, &colour, &px, &py, :r(4.5))}{$names}{bands(%h, @engines, &px, $left, $w - $right, $top, $deep, $unit)}</svg>],
+    frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$grid}{draw-lines(%h, @engines, &colour, &px, &py, :r(4.5), :$seconds)}{$names}{bands(%h, @engines, &px, $left, $w - $right, $top, $deep, $unit)}</svg>],
           legend(@engines, &colour))
 }
 
-#| Many histories side by side on one scale. Each has a `title`, `runs` and
-#| `values`, as in timeline; all are ratios.
-sub panels(@h, @engines, &colour, Int :$columns = 4, :$deep = 62, Str :$label = '' --> Str) is export {
+#| Many histories in seconds side by side, each on its own log scale. Each has
+#| a `title`, `runs`, `values` and `ratios`, as in timeline.
+sub panels(@h, @all-engines, &colour, Int :$columns = 3, :$deep = 62, Str :$label = '' --> Str) is export {
+    my @engines = drawn(@h, @all-engines);
     my @all = @h.map({ |defined-values($_, @engines) });
     return '' unless @all;
-    my ($w, $left, $gap, $head) = 760, 40, 14, 22;
-    my $dated = $columns < 4;          # room for the dates under each panel
+    my ($w, $left, $gap, $head) = 760, 44, 52, 22;   # the gap has the scale of the next one
+    my $dated = $deep > 90;            # room for the dates under each panel
     my $foot = $dated ?? 26 !! 14;
     my $wide = ($w - $left - $gap * ($columns - 1)) / $columns;
     my $tall = $head + $deep + $foot;
-    my ($lo, $hi) = ratio-ends(@all);
-    my @ticks = round-ticks($lo, $hi).list;
-    @ticks = @ticks.grep({ ($_ - 1).abs < 1e-9 || $_ == @ticks[0] | @ticks[*-1] }) if $deep < 90 && @ticks > 4;
     my $svg = @h.kv.map(-> $i, %h {
         my $x0 = $left + ($i % $columns) * ($wide + $gap);
         my $y0 = ($i div $columns) * $tall + $head;
-        my &px = x-scale(%h, $x0 + 4, $x0 + $wide - 6);
+        my @mine = defined-values(%h, @engines);
+        my ($lo, $hi) = @mine ?? second-ends(@mine) !! (0.1, 1);
+        my @ticks = round-ticks($lo, $hi).list;
+        @ticks = @ticks[0, *-1] if $deep < 90 && @ticks > 3;
+        my &px = x-scale(%h, $x0 + 6, $x0 + $wide - 6);
         my &py = -> $v { $y0 + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) };
-        my $grid = @ticks.map(-> $t {
+        my $grid = busy-bands(%h, &px, $y0, $deep, $dated ?? 10 !! 0) ~ @ticks.map(-> $t {
             my $y = f1(py($t));
-            qq[<line x1="{f1($x0)}" x2="{f1($x0 + $wide)}" y1="$y" y2="$y" stroke="{($t - 1).abs < 1e-9 ?? '#b4b4ac' !! '#eeeee8'}"/>]
-            ~ ($i %% $columns ?? qq[<text x="{$left - 6}" y="{f1($y + 3.5)}" text-anchor="end" font-size="10" fill="#6c6c64">{brief($t)}×</text>] !! '')
+            qq[<line x1="{f1($x0)}" x2="{f1($x0 + $wide)}" y1="$y" y2="$y" stroke="#e3e3de"/>]
+            ~ qq[<text x="{f1($x0 - 5)}" y="{f1($y + 3.5)}" text-anchor="end" font-size="10" fill="#6c6c64">{brief($t)} s</text>]
         }).join;
         for (%h<marks> // {}).keys -> $m {
             my $x = f1(px(+$m));
@@ -367,10 +442,10 @@ sub panels(@h, @engines, &colour, Int :$columns = 4, :$deep = 62, Str :$label = 
                    ~ qq[<text x="{f1($x0 + $wide)}" y="{f1($y0 + $deep + 15)}" text-anchor="end" font-size="10.5" fill="#6c6c64">{%h<runs>.tail<date>}</text>];
         }
         my $name = %h<title>;
-        $name = $name.substr(0, 27) ~ '…' if $columns > 3 && $name.chars > 28;
-        qq[<text x="{f1($x0)}" y="{f1($y0 - 7)}" font-size="{$columns > 3 ?? 11 !! 12.5}" fill="#26261f">{esc($name)}</text>]
-        ~ $grid ~ draw-lines(%h, @engines, &colour, &px, &py, :r(3))
-        ~ bands(%h, @engines, &px, $x0, $x0 + $wide, $y0 - $head + 4, $deep + $head - 4, '×', %h<title>)
+        $name = $name.substr(0, 33) ~ '…' if !$dated && $name.chars > 34;
+        qq[<text x="{f1($x0)}" y="{f1($y0 - 7)}" font-size="{$dated ?? 12.5 !! 11}" fill="#26261f">{esc($name)}</text>]
+        ~ $grid ~ draw-lines(%h, @engines, &colour, &px, &py, :r(3), :seconds)
+        ~ bands(%h, @engines, &px, $x0, $x0 + $wide, $y0 - $head + 4, $deep + $head - 4, ' s', %h<title>)
     }).join;
     my $h = ceiling(@h / $columns) * $tall;
     frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$svg}</svg>], legend(@engines, &colour))

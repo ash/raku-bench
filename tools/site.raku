@@ -57,14 +57,17 @@ sub run-page(%r --> Str) { "runs/{%r<machine>}/{%r<stamp>}-{%r<suite>}.html" }
 sub summary-rows(%r) {
     my %t = tally(%r);
     my $n = +%r<programs>;
+    my @common = common([%r,]);
     %r<engines>.map(-> $e {
         my %v = %t{$e} // %();
         if %r<check> eq 'output' {
-            my ($w, $nw) = speedup(%r, $e, 'wall');
-            my ($i)      = speedup(%r, $e, 'instr');
+            my ($s, $w) = means(%r, $e, @common);
+            my @on = $s.defined ?? @common !! %r<programs>.list;
+            my ($i, $)  = speedup(%r, $e, 'instr', :programs(@on));
+            my $nw      = speedup(%r, $e, 'wall', :programs(@on))[1];
             my $right = (%v<same> // 0) + (%v<close> // 0);
             my $open  = %v<unchecked> // 0;
-            [ $e, $right, $open, $n - $right - $open, x2($w), x2($i), $nw ]
+            [ $e, $right, $open, $n - $right - $open, $s.defined ?? mean-of($s) !! '—', x2($w), x2($i), $nw ]
         }
         else {
             my $counted = $n - (%v<excluded> // 0);
@@ -92,7 +95,8 @@ sub notes(%r) {
     %r<notes> ?? '<div class="notes">' ~ %r<notes>.map({ "<p>{esc($_)}</p>" }).join ~ '</div>' !! ''
 }
 
-my $STRIP-SAYS = '<p class="sub">Each mark is a program: how many times faster than Rakudo it ran, by seconds. Left of 1× is slower. The wide bar and the number on the right are the geometric mean.</p>';
+my $STRIP-SAYS = '<p class="sub">Each mark is a program and its seconds, on a log scale: left is faster. The wide bar and the number on the right are the geometric mean over the programs all the engines answered, and under it is how many times faster than Rakudo that is. An engine that answered less than half has no mean, only its times Rakudo.</p>';
+my $RATIO-SAYS = '<p class="sub">The same seconds as how many times faster than Rakudo each program ran. Left of 1× is slower.</p>';
 
 # Anton Antonov plots his benchmarks this way, so his suite gets one too
 sub the-radial(%r --> Str) {
@@ -125,12 +129,37 @@ sub since-section(%old, %new --> Str) {
 
 sub history-page(%r --> Str) { "history/{%r<machine>}/{%r<suite>}.html" }
 
+my $SECONDS-SAYS = 'Seconds for one program, as a geometric mean over the programs that every engine answered in every run. The scale is logarithmic, and down is faster. A dashed line marks another build of Rakudo or another system. Grey marks runs made while the machine was busy with other work: their seconds are too long, so a pale line that leaves one is not progress.';
+
 # Every line is an engine against itself, so only the engine moves it
 my $PROGRESS-SAYS = 'How many times faster each engine is than in its own first run here, by instructions. 1× is where it started, and up is faster. A dashed line marks another build of Rakudo or another system; without one, Rakudo is the same build all along and shows how far the figures move by themselves.';
 
 # What a history's charts are drawn from
 sub history-of(@history, @engines, &value --> Hash) {
     %( runs => @history, values => %( @engines.map(-> $e { $e => value($e).list }) ), marks => marks-of(@history) )
+}
+
+# The mean seconds of every engine in every run, and how many times faster than
+# the reference in the same run that is
+sub in-seconds(@history, @engines --> Hash) {
+    my @on = common(@history);
+    my $ref = @history.tail<engines>[0];
+    my %h = history-of(@history, @engines, -> $e { @history.map({ mean-seconds($_, $e, @on) }) });
+    %h<ratios> = against(%h<values>, @engines, $ref);
+    %h<on> = +@on;
+    %h
+}
+
+sub against(%values, @engines, Str $ref --> Hash) {
+    %( @engines.grep(* ne $ref).map(-> $e {
+        $e => (%values{$e}.list Z %values{$ref}.list).map(-> ($s, $r) { $s.defined && $r.defined ?? $r / $s !! Num }).list
+    }) )
+}
+
+# Who has no line in it, and why
+sub too-few(%r --> Str) {
+    my @few = %r<engines>.grep({ !counted(%r).first($_) });
+    @few ?? ' Without ' ~ @few.map({ "{esc($_)} ({answers-of(%r, $_)} of {+%r<programs>} answered)" }).join(', ') ~ ': too few for a mean.' !! ''
 }
 
 # Where something other than the engines being compared changed: every "times
@@ -177,14 +206,21 @@ sub the-history(@history --> Str) {
         my %own = history-of(@history, @engines, -> $e { progress(@history, $e) });
         my @others = @engines.skip(1).list;
         my %against = history-of(@history, @others, -> $e { speeds(@history, $e) });
-        # the programs that moved most, in any engine, come first
+        my %seconds = in-seconds(@history, @engines);
+        # the programs that moved most, in any engine, come first: by
+        # instructions, or a busy machine would choose them
         my @programs = %last<programs>.map(-> $p {
+            my %v = @engines.map(-> $e { $e => program-seconds(@history, $p, $e) });
             %( title => short($p), runs => @history, marks => marks-of(@history),
-               values => %( @engines.map(-> $e { $e => program-progress(@history, $p, $e) }) ) )
-        }).sort(-> %h { -max(0, |%h<values>.values.map({ |.grep(*.defined).map({ .log.abs }) })), %h<title> }).list;
+               values => %v, ratios => against(%v, @engines, @engines[0]),
+               moved => max(0, |@engines.map(-> $e { |program-progress(@history, $p, $e).grep(*.defined).map({ .log.abs }) })) )
+        }).sort(-> %h { -%h<moved>, %h<title> }).list;
         @parts.push: qq:to/PART/;
-        <h2>Progress</h2>
-        <p class="sub">$PROGRESS-SAYS Each run is compared with the one before it, on the programs that are the same in both.</p>
+        <h2>Seconds</h2>
+        <p class="sub">$SECONDS-SAYS Here that is %seconds<on> of $of programs.{too-few(%last)} After the seconds is how many times faster than Rakudo in the same run.</p>
+        {timeline(%seconds, @engines, &colour, :unit(' s'), :label('Mean seconds of each engine in each run'))}
+        <h2>Progress by instructions</h2>
+        <p class="sub">$PROGRESS-SAYS A busy machine hardly disturbs this one. Each run is compared with the one before it, on the programs that are the same in both.</p>
         {timeline(%own, @engines, &colour, :label('How many times faster each engine is than in its first run'))}
         <h2>Against Rakudo</h2>
         <p class="sub">How many times faster than Rakudo in the same run, by instructions, on the programs that have not changed since.</p>
@@ -193,8 +229,8 @@ sub the-history(@history --> Str) {
         <p class="sub">How many of the programs gave the right answer, or one that cannot be checked.</p>
         {timeline(%answers, @engines, &colour, :unit(''), :$of, :label('How many programs each engine answered in each run'))}
         <h2>Program by program</h2>
-        <p class="sub">The first chart again for each program: every engine against its own first answer to it. All have the same scale, and the ones that moved most come first.</p>
-        {panels(@programs, @engines, &colour, :label('How many times faster each engine runs each program than in its first run'))}
+        <p class="sub">The seconds of each program, each chart on its own log scale. The programs that moved most, by instructions, come first. Grey is again a busy machine. Point at a run for its numbers.</p>
+        {panels(@programs, @engines, &colour, :label('Seconds each engine took for each program in each run'))}
         PART
     }
     else {
@@ -204,11 +240,12 @@ sub the-history(@history --> Str) {
         PART
     }
     my $head = @engines.map({ qq[<th>{esc($_)}</th>] }).join;
-    my %x = @engines.map(-> $e { $e => $speed ?? speeds(@history, $e) !! () });
+    my %s = $speed ?? in-seconds(@history, @engines) !! %();
     my $rows = @history.kv.reverse.map(-> %r, $i {
-        qq[<tr><td><a href="../../{run-page(%r)}">{when-of(%r)}</a></td>] ~ @engines.map(-> $e {
-            my $v = !(%r<about>{$e}:exists) ?? '—' !! $speed ?? x2(%x{$e}[$i]) !! answers-of(%r, $e);
-            qq[<td><b>{$v}</b><br><span class="thin">{esc(build-of(%r, $e))}</span></td>]
+        qq[<tr><td><a href="../../{run-page(%r)}">{when-of(%r)}</a>{$speed && busy(%r) ?? '<br><span class="thin">busy machine</span>' !! ''}</td>] ~ @engines.map(-> $e {
+            my $v = !(%r<about>{$e}:exists) ?? '—' !! $speed ?? (%s<values>{$e}[$i].defined ?? mean-of(%s<values>{$e}[$i]) ~ ' s' !! '—') !! answers-of(%r, $e);
+            my $x = $speed ?? (%s<ratios>{$e} // [])[$i] !! Num;
+            qq[<td><b>{$v}</b>{$x.defined ?? ' ' ~ x2($x) !! ''}<br><span class="thin">{esc(build-of(%r, $e))}</span></td>]
         }).join ~ '</tr>'
     }).join;
     page("{%last<title>} — history", qq:to/END/, :base('../../'));
@@ -216,7 +253,7 @@ sub the-history(@history --> Str) {
     <p class="sub">{+@history} runs on <b>{esc(%last<machine>)}</b> ({esc(%last<hardware> // '')}), from {@history[0]<date>} to {%last<date>}. <a href="../../{run-page(%last)}">The latest run</a>.</p>
     {@parts.join("\n")}
     <h2>Every run</h2>
-    <p class="sub">{$speed ?? 'Times Rakudo by instructions' !! 'Programs passed'}, and the build that was measured. Times are UTC. Every run stays here, with its raw file.</p>
+    <p class="sub">{$speed ?? 'The mean seconds of the first chart, how many times faster than Rakudo that is' !! 'Programs passed'}, and the build that was measured. Times are UTC. Every run stays here, with its raw file.</p>
     <div class="scroll"><table class="runs"><thead><tr><th>run</th>{$head}</tr></thead><tbody>{$rows}</tbody></table></div>
     END
 }
@@ -227,15 +264,15 @@ sub progress-section(@histories --> Str) {
     return '' unless @h;
     my @engines = @h.map({ |.tail<engines>.list }).unique.sort({ @order.first($_, :k) // 99, $_ }).list;
     my @panels = @h.map(-> @history {
-        my %p = history-of(@history, @engines, -> $e { progress(@history, $e) });
+        my %p = in-seconds(@history, @engines);
         %p<title> = @history.tail<title>.split(/ <[:(]> /)[0].trim;
         %p
     });
     my $links = @h.map(-> @history { qq[<a href="{history-page(@history.tail)}">{esc(@history.tail<title>.split(/ <[:(]> /)[0].trim)}</a>] }).join(', ');
     qq:to/END/;
     <h3>Progress</h3>
-    <p class="sub">$PROGRESS-SAYS From {@h.map(*.[0]<date>).min} to {@h.map(*.tail<date>).max}. Every program and every run: {$links}.</p>
-    {panels(@panels, @engines, &colour, :columns(min(3, +@panels)), :deep(130), :label('How many times faster each engine is than in its first run, per suite'))}
+    <p class="sub">$SECONDS-SAYS Each suite has its own scale; point at a run for its seconds and its times Rakudo. From {@h.map(*.[0]<date>).min} to {@h.map(*.tail<date>).max}. Every program and every run, and the progress by instructions: {$links}.</p>
+    {panels(@panels, @engines, &colour, :columns(min(3, +@panels)), :deep(130), :label('Mean seconds of each engine in each run, per suite'))}
     END
 }
 
@@ -251,24 +288,28 @@ sub the-run(%r, %before? --> Str) {
     my $programs = '';
     if %r<check> eq 'output' {
         my $rows = %r<programs>.map(-> $p {
+            my $base = %r<cell>{$p}{@names[0]};
             "<tr><td>{esc($p.IO.basename.subst(/'.raku'$/, ''))}</td>" ~ @names.map(-> $e {
                 my $c = %r<cell>{$p}{$e};
                 !$c ?? '<td class="num dim">—</td>'
                     !! answered($c<verdict>)
-                        ?? qq[<td class="num" title="{($c<instr> / 1e9).fmt('%.2f')} billion instructions, {($c<kib> / 1024).fmt('%.0f')} MB{$c<build> ?? ", built in {seconds($c<build-wall>)} s" !! ''}">{seconds($c<wall>)}{$c<verdict> eq 'unchecked' ?? ' ?' !! ''}{($c<build> // '') eq 'bundled' ?? ' b' !! ''}</td>]
+                        ?? qq[<td class="num" title="{($c<instr> / 1e9).fmt('%.2f')} billion instructions, {($c<kib> / 1024).fmt('%.0f')} MB{$c<build> ?? ", built in {seconds($c<build-wall>)} s" !! ''}">{seconds($c<wall>)}{$c<verdict> eq 'unchecked' ?? ' ?' !! ''}{($c<build> // '') eq 'bundled' ?? ' b' !! ''}{$e ne @names[0] && $base && answered($base<verdict>) && $c<wall> > 0 ?? qq[ <span class="thin x">{x2($base<wall> / $c<wall>)}</span>] !! ''}</td>]
                         !! qq[<td class="num bad">{esc($c<verdict>)}</td>]
             }).join ~ '</tr>'
         }).join("\n");
         $programs = qq:to/END/;
         {the-radial(%r)}
-        <h2>Speed, program by program</h2>
+        <h2>Seconds</h2>
         $STRIP-SAYS
         {strip(%r, &colour)}
         <h2>Seconds, program by program</h2>
         <p class="sub">The scale is logarithmic. Point at a row for its numbers.</p>
         {dots(%r, &colour)}
+        <h2>Against Rakudo</h2>
+        $RATIO-SAYS
+        {strip(%r, &colour, :ratio)}
         <h2>Each program</h2>
-        <p class="sub">Median seconds of the runs. A program that gave no right answer has no time. <code>?</code>: the answer could not be checked, because the reference prints nothing or something different each time. Point at a time for instructions and memory.{%r<engines>.first({ builds(%r, $_) }) ?? ' <code>b</code>: the compiler bundled its interpreter into the binary, because it cannot compile that program yet.' !! ''}{%r<overhead> ?? " Starting and timing a program adds %r<overhead> s to each." !! ''}</p>
+        <p class="sub">Median seconds of the runs, then how many times faster than Rakudo. A program that gave no right answer has no time. <code>?</code>: the answer could not be checked, because the reference prints nothing or something different each time. Point at a time for instructions and memory.{%r<engines>.first({ builds(%r, $_) }) ?? ' <code>b</code>: the compiler bundled its interpreter into the binary, because it cannot compile that program yet.' !! ''}{%r<overhead> ?? " Starting and timing a program adds %r<overhead> s to each." !! ''}</p>
         <div class="scroll"><table><thead><tr><th>program</th>{@names.map({ qq[<th class="num">{esc($_)}</th>] }).join}</tr></thead><tbody>
         $rows
         </tbody></table></div>
@@ -317,16 +358,16 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             my %last = @history.tail;
             my $speed = %last<check> eq 'output';
             my $head = $speed
-                ?? '<tr><th>engine</th><th class="num">right</th><th class="num">unchecked</th><th class="num">no answer</th><th class="num">speed</th><th class="num">by instructions</th><th class="num">from</th></tr>'
+                ?? '<tr><th>engine</th><th class="num">right</th><th class="num">unchecked</th><th class="num">no answer</th><th class="num">seconds</th><th class="num">× Rakudo</th><th class="num">by instructions</th><th class="num">from</th></tr>'
                 !! '<tr><th>engine</th><th class="num">passed</th></tr>';
             my $rows = summary-rows(%last).map(-> @c {
                 qq[<tr><td><span class="swatch" style="background:{colour(@c[0])}"></span>{esc(@c[0])}</td>]
-                ~ ($speed ?? @c[1..6].map({ qq[<td class="num">{$_}</td>] }).join !! qq[<td class="num">{@c[1]}</td>]) ~ '</tr>'
+                ~ ($speed ?? @c[1..7].map({ qq[<td class="num">{$_}</td>] }).join !! qq[<td class="num">{@c[1]}</td>]) ~ '</tr>'
             }).join;
             my $chart = '';
             if @history > 1 {
                 my @others = %last<engines>.skip(1).list;
-                $chart = '<h3>Run by run</h3><p class="sub">'
+                $chart = '<h3>' ~ ($speed ?? 'Against Rakudo, run by run' !! 'Run by run') ~ '</h3><p class="sub">'
                        ~ ($speed ?? 'How many times faster than Rakudo, by instructions, on the programs that have not changed since. A dashed line marks another build of Rakudo or another system.' !! 'Programs passed.')
                        ~ qq[ <a href="{history-page(%last)}">The whole history</a>.</p>]
                        ~ ($speed
@@ -354,7 +395,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     my $body = qq:to/END/;
     <h1>Raku Bench</h1>
     <p class="tagline">The same programs on every Raku implementation. The answers are checked; then the times are compared.</p>
-    <p class="sub"><b>Speed</b> is how many times faster than Rakudo, the reference, as a geometric mean over the programs both answered: Rakudo is 1×. <b>By instructions</b> is the same ratio for instructions retired, which a busy machine disturbs far less than seconds. Both rest only on programs that gave Rakudo's answer or one that cannot be checked (<b>unchecked</b>: Rakudo prints nothing, or something different each time); <b>from</b> says how many. A wrong answer, an error or a timeout is <b>no answer</b> and earns no time. Each suite stands by itself: there is no total score.</p>
+    <p class="sub"><b>Seconds</b> is the time for one program, as a geometric mean over the programs that all the engines answered. <b>× Rakudo</b> is how many times faster than Rakudo that is, and <b>by instructions</b> the same for instructions retired, which a busy machine disturbs far less than seconds. <b>From</b> says how many programs they rest on. An engine that answered less than half of a suite has no mean seconds, and its × Rakudo is over the programs it did answer. An answer counts if it is Rakudo's or cannot be checked (<b>unchecked</b>: Rakudo prints nothing, or something different each time). A wrong answer, an error or a timeout is <b>no answer</b> and earns no time. Each suite stands by itself: there is no total score.</p>
     {@sections.join("\n") || '<p class="thin">no runs yet</p>'}
     <h2>About</h2>
     <p>Run by <a href="$repo">raku-bench</a>: Anton Antonov's <a href="https://github.com/antononcube/Raku-Application-Benchmarks">Raku Application Benchmarks</a> (here called fieldwork), the kernels of <a href="https://github.com/ash/rakupp">Raku++</a> and of <a href="https://github.com/tokuhirom/mutsu">mutsu</a>, <a href="https://github.com/Raku/roast">Roast</a> with no test excused, <a href="https://github.com/ash/RakuLaws">RakuLaws</a>, and the projects' own tests. The kernel suites are the home turf of the project that wrote them. See also <a href="https://eye.raku.online/">eye.raku.online</a>.</p>

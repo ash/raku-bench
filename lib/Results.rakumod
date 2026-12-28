@@ -66,7 +66,15 @@ sub read-run(IO::Path $f --> Hash) is export {
     my $full = !%h<partial> && (!%h<format> || %h<finished>);
     %( |%h, :@notes, :@engines, :%about, :%source, :$full, :@programs, :%cell, file => $f,
        date => $stamp.substr(0, 10), stamp => $stamp,
-       load-min => (@load ?? @load.min !! Num), load-max => (@load ?? @load.max !! Num) )
+       load-min => (@load ?? @load.min !! Num), load-max => (@load ?? @load.max !! Num),
+       load-mid => (@load ?? median(@load) !! Num) )
+}
+
+#| Whether other work stretched the seconds of a run: a load, in the middle of
+#| the run, of more than half the machine's cores
+sub busy(%run --> Bool) is export {
+    my $cores = (%run<hardware> // '') ~~ / (\d+) ' cores' / ?? +$0 !! 10;
+    so %run<load-mid>.defined && %run<load-mid> > $cores / 2
 }
 
 #| How many programs got each verdict, per engine
@@ -93,6 +101,40 @@ sub speedup(%run, Str $engine, Str $by = 'wall', :@programs = %run<programs>.lis
         @r.push: log($a{$by} / $b{$by});
     }
     @r ?? (exp(@r.sum / @r), +@r) !! (Num, 0)
+}
+
+sub timed(%run, Str $program, Str $engine --> Bool) {
+    my $c = %run<cell>{$program}{$engine};
+    so $c && answered($c<verdict>) && $c<wall> > 0
+}
+
+#| The engines whose mean seconds can stand beside the others': those that
+#| answered at least half of the programs. One that answered fewer would leave
+#| too few programs to compare the rest on.
+sub counted(%run --> List) is export {
+    %run<engines>.grep(-> $e { 2 * answers-of(%run, $e) >= %run<programs> }).list
+}
+
+#| The programs that mean seconds are taken over: the same source in every run
+#| of the history, and answered by every counted engine in each. A mean over
+#| other programs for each engine would favour the one that fails the slow ones.
+sub common(@history --> List) is export {
+    my %last = @history.tail;
+    my @programs = %last<programs>.list;
+    for @history -> %r {
+        my @e = counted(%r).grep({ %last<about>{$_}:exists });
+        my $in = shared(%r, %last).Set;
+        @programs = @programs.grep(-> $p { $in{$p} && !@e.first(-> $e { !timed(%r, $p, $e) }) });
+    }
+    @programs.list
+}
+
+#| An engine's seconds for one program of a run, as a geometric mean over
+#| `@programs`; none for an engine that is not counted
+sub mean-seconds(%run, Str $engine, @programs) is export {
+    return Num unless @programs && counted(%run).first($engine);
+    return Num if @programs.first({ !timed(%run, $_, $engine) });
+    exp(@programs.map({ %run<cell>{$_}{$engine}<wall>.log }).sum / @programs)
 }
 
 #| The programs two runs share. One whose source changed in between is another
@@ -191,6 +233,15 @@ sub program-progress(@history, Str $program, Str $engine --> List) is export {
     }).list
 }
 
+#| One program's seconds in every run where it was the program it is today
+sub program-seconds(@history, Str $program, Str $engine --> List) is export {
+    my $today = @history.tail<source>{$program};
+    @history.map(-> %r {
+        my $was = %r<source>{$program};
+        timed(%r, $program, $engine) && (!$today || !$was || $was eq $today) ?? %r<cell>{$program}{$engine}<wall> !! Num
+    }).list
+}
+
 #| How many programs an engine answered, or passed where the programs are tests
 sub answers-of(%run, Str $engine --> Int) is export {
     my $speed = %run<check> eq 'output';
@@ -223,3 +274,8 @@ sub builds(%run, Str $engine --> Hash) is export {
 }
 
 sub seconds($s --> Str) is export { $s.fmt($s < 0.1 ?? '%.3f' !! '%.2f') }
+
+#| The same to three digits, for what is compared from run to run
+sub mean-of($s --> Str) is export {
+    $s.fmt($s >= 100 ?? '%.0f' !! $s >= 10 ?? '%.1f' !! $s >= 1 ?? '%.2f' !! $s >= 0.1 ?? '%.3f' !! '%.4f')
+}

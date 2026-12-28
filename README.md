@@ -94,9 +94,20 @@ Raku++ in `.github/workflows/site.yml`). To see it before pushing:
 raku tools/site.raku --out=site-build     # then open site-build/index.html
 ```
 
-Each run is drawn (`lib/Plots.rakumod`): how many times faster than Rakudo each
-program ran, one row per engine; the seconds, one row per program; and for
-fieldwork the radial chart Anton Antonov draws.
+Everything is drawn in seconds first, Rakudo's too, with how many times faster
+than Rakudo as the second measure. Times Rakudo alone would hide a faster
+Rakudo, and an engine that keeps pace with it would seem to stand still.
+
+Each run is drawn (`lib/Plots.rakumod`): the seconds of each program, one row
+per engine and then one row per program; how many times faster than Rakudo each
+program ran; and for fieldwork the radial chart Anton Antonov draws.
+
+An engine's mean seconds are a geometric mean over the programs that all the
+engines answered (`common` in `lib/Results.rakumod`). An engine that answered
+less than half of a suite is not counted there and has no mean: it would leave
+too few programs to compare the others on. So a mean, and its times Rakudo, can
+rest on fewer programs than the figures of `report.raku`, which compares each
+engine with Rakudo alone.
 
 ### Keeping the history
 
@@ -135,7 +146,11 @@ A suite that has run more than once has a page with its history,
 `history/MACHINE/SUITE.html`, and the front page sums them up. All of it is
 drawn anew from every file in `results/`, so there is nothing else to keep:
 
-- **Progress**: each engine against its own first run, by instructions. Every
+- **Seconds**: the mean seconds of every engine in every run, on the programs
+  that are the same in all the runs. Runs made on a busy machine (a median load
+  above half its cores) are on grey, and the lines that touch them are pale:
+  other work made their seconds too long.
+- **Progress by instructions**: each engine against its own first run. Every
   run is compared with the one before it, on the programs that are the same in
   both, and the steps are multiplied (`progress` in `lib/Results.rakumod`).
   Other engines do not move the line, and neither do programs that are added or
@@ -143,7 +158,8 @@ drawn anew from every file in `results/`, so there is nothing else to keep:
 - **Against Rakudo**: the times-faster figure of every run. A dashed line marks
   another build of Rakudo or another system, which moves all of them.
 - **Programs answered**, or passed.
-- **Program by program**: a small chart for each, the ones that moved most first.
+- **Program by program**: the seconds of each in a small chart, the ones that
+  moved most by instructions first.
 - **Every run**, with the builds it measured.
 
 The x axis is time, so two runs of one evening sit side by side.
