@@ -429,7 +429,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     <dt>charts</dt><dd>The scales are logarithmic. A wide bar is the mean, and a dashed upright line is a new Rakudo or a new system.</dd>
     </dl>
     <h2>About</h2>
-    <p>The programs are Anton Antonov's <a href="https://github.com/antononcube/Raku-Application-Benchmarks">Raku Application Benchmarks</a>, here called fieldwork, and the kernels of <a href="https://github.com/ash/rakupp">Raku++</a> and <a href="https://github.com/tokuhirom/mutsu">mutsu</a>, each the home turf of its own project. See also <a href="https://eye.raku.online/">eye.raku.online</a>.</p>
+    <p>The programs are Anton Antonov's <a href="https://github.com/antononcube/Raku-Application-Benchmarks">Raku Application Benchmarks</a>, here called fieldwork, and the kernels of <a href="https://github.com/ash/rakupp">Raku++</a> and <a href="https://github.com/tokuhirom/mutsu">mutsu</a>. See also <a href="https://eye.raku.online/">eye.raku.online</a>.</p>
     END
     $o.add('index.html').spurt(page('Raku Bench: every Raku, the same programs', $body));
     $o.add('CNAME').spurt("bench.raku.online\n");

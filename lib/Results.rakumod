@@ -32,6 +32,8 @@ sub read-run(IO::Path $f --> Hash) is export {
         else { %h{$k} = $v }
     }
     die "$f is in format %h<format>, which this version cannot read" if (%h<format> // 1) > 2;
+    # the first files have a remark in the title that is not shown any more
+    %h<title> = .subst(/ \s* '(home turf of ' <-[)]>+ ')' $/, '') with %h<title>;
     die "$f has no $_" for <suite title check commit machine>.grep({ !%h{$_} });
     my @rows = @lines.grep({ !.starts-with('#') }).skip(1).map({ [ .split("\t") ] });
     with @rows.first({ .elems != 10 || .[3].words[0] eq none(|@VERDICTS, 'native', 'bundled', 'compiled') }) {

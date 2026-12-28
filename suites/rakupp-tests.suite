@@ -1,4 +1,4 @@
-title  = Raku++ regression programs (home turf of Raku++)
+title  = Raku++ regression programs
 source = https://github.com/ash/rakupp
 env    = RAKUPP_ROOT
 root   = $HOME/rakupp

@@ -65,7 +65,7 @@ or the environment variable that `env` names.
   Some engines obey the marks and some don't, so they are blanked, in a
   temporary copy of the checkout. The figures are therefore lower than the
   ones the projects publish.
-- **Home turf is labelled.** A project's own tests favour that project. They
+- **A project's own tests** favour that project. They
   count only where the reference engine passes them too.
 - **No total score.** Each suite is reported by itself.
 

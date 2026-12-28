@@ -1,4 +1,4 @@
-title  = Raku++ kernels (home turf of Raku++)
+title  = Raku++ kernels
 source = https://github.com/ash/rakupp
 env    = RAKUPP_ROOT
 root   = $HOME/rakupp

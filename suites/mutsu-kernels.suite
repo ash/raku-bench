@@ -1,4 +1,4 @@
-title  = mutsu kernels (home turf of mutsu)
+title  = mutsu kernels
 source = https://github.com/tokuhirom/mutsu
 env    = MUTSU_ROOT
 root   = $HOME/mutsu

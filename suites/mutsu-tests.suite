@@ -1,4 +1,4 @@
-title  = mutsu's own tests (home turf of mutsu)
+title  = mutsu's own tests
 source = https://github.com/tokuhirom/mutsu
 env    = MUTSU_ROOT
 root   = $HOME/mutsu
