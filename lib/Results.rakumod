@@ -242,6 +242,32 @@ sub program-seconds(@history, Str $program, Str $engine --> List) is export {
     }).list
 }
 
+#| One file of earlier/: our timings from before this site (tools/import-earlier.raku
+#| writes them). Its points are in order, and `cell` has the seconds of a
+#| program and an engine at each. A `held` engine was timed only once per
+#| release of its own, so a value stands until the next one.
+sub read-earlier(IO::Path $f --> Hash) is export {
+    my (%h, %source, @points, %at, %cell);
+    for $f.lines.grep(*.starts-with('# ')) -> $l {
+        my ($k, $v) = $l.substr(2).split('=', 2);
+        if $k.starts-with('program ') { %source{$k.substr(8)} = $v } else { %h{$k} = $v }
+    }
+    die "$f is in format %h<format>, which this version cannot read" if (%h<format> // 1) > 1;
+    for $f.lines.grep({ !.starts-with('#') }).skip(1) -> $l {
+        my ($date, $build, $program, $engine, $s) = $l.split("\t");
+        my $i = %at{"$date $build"} //= do { @points.push: %( :$date, :$build ); @points.end };
+        %cell{$program}{$engine}[$i] = $s.Num;
+    }
+    my @held = (%h<held> // '').words;
+    for %cell.values -> %by {
+        for %by.kv -> $e, @v {
+            @v[$_] //= Num for ^@points;
+            if $e eq any(@held) { @v[$_] //= @v[$_ - 1] for 1 ..^ @points }
+        }
+    }
+    %( |%h, :%source, :@points, :%cell )
+}
+
 #| How many programs an engine answered, or passed where the programs are tests
 sub answers-of(%run, Str $engine --> Int) is export {
     my $speed = %run<check> eq 'output';

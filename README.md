@@ -158,11 +158,27 @@ drawn anew from every file in `results/`, so there is nothing else to keep:
 - **Against Rakudo**: the times-faster figure of every run. A dashed line marks
   another build of Rakudo or another system, which moves all of them.
 - **Programs answered**, or passed.
-- **Program by program**: the seconds of each in a small chart, the ones that
-  moved most by instructions first.
+- **Program by program**: the seconds of each, build by build, with the timings
+  from before this site where there are any (see below).
+
 - **Every run**, with the builds it measured.
 
-The x axis is time, so two runs of one evening sit side by side.
+The x axis is time, so two runs of one evening sit side by side; program by
+program the builds are evenly spaced.
+
+### Timings from before this site
+
+`earlier/MACHINE/SUITE/` has our own timings of the same programs from before
+this site: the kernels of Raku++ since July 2026, which the [dashboard of
+raku.online](https://raku.online/spec/dashboard/) shows too.
+`tools/import-earlier.raku` copies them from a checkout of that repository, and
+leaves out a program that has changed since. Each file says how its numbers were
+made. The site publishes only what we measured ourselves, so timings from other
+projects do not go there.
+
+They are drawn only program by program, each source as a stretch of its own
+that no line leaves: another machine, or the fastest run in place of the median,
+makes a step that is not a change of an engine. No mean and no table uses them.
 
 Each run writes a new file in `results/MACHINE/`, where MACHINE is the name in
 `engines.conf`, such as `mac-m4` or `linux-ryzen7`. The file has the machine's hardware and

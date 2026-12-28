@@ -193,9 +193,31 @@ sub build-of(%r, Str $e --> Str) {
     $v || ($id ?? "build $id" !! '—')
 }
 
+# What was timed before this site, for one program: only while it was the program
+# it is today
+sub parts-before(@earlier, %last, Str $p, @engines) {
+    @earlier.grep({ .<cell>{$p}:exists }).grep({ !%last<source>{$p} || .<source>{$p} eq %last<source>{$p} }).map(-> %e {
+        %( name => %e<name>, points => %e<points>, values => %e<cell>{$p}, ratios => against(%e<cell>{$p}, @engines.grep({ %e<cell>{$p}{$_}:exists }), @engines[0]) )
+    }).list
+}
+
+# The same from the runs of this site
+sub here(@history, Str $p, @engines, Bool $others --> Hash) {
+    my %v = @engines.map(-> $e { $e => program-seconds(@history, $p, $e) });
+    %( name => $others ?? 'this site' !! '', values => %v, ratios => against(%v, @engines, @engines[0]),
+       points => @history.map(-> %r { %( date => %r<date>, build => build-of(%r, 'rakupp'), busy => busy(%r) ) }).list )
+}
+
+sub earlier-says(@earlier --> Str) {
+    return '' unless @earlier;
+    '<p class="sub">The stretches between dotted lines were timed in different ways, so a step from one to the next is not a change of an engine:</p><ul class="sub">'
+    ~ @earlier.map({ qq[<li><b>{esc(.<name>)}</b>: {esc(.<how>)} <a href="{esc(.<source>)}">The source</a>.</li>] }).join
+    ~ '<li><b>this site</b>: the runs in the table below, the median of three. Starting and timing a program adds about 0.004 s to each.</li></ul>'
+}
+
 # The history of a suite on a machine: how each engine moved, as a whole and
 # program by program, and every run with its page
-sub the-history(@history --> Str) {
+sub the-history(@history, @earlier --> Str) {
     my %last = @history.tail;
     my @engines = %last<engines>.list;
     my $speed = %last<check> eq 'output';
@@ -207,14 +229,14 @@ sub the-history(@history --> Str) {
         my @others = @engines.skip(1).list;
         my %against = history-of(@history, @others, -> $e { speeds(@history, $e) });
         my %seconds = in-seconds(@history, @engines);
-        # the programs that moved most, in any engine, come first: by
-        # instructions, or a busy machine would choose them
+        # the programs with the longest history first, and among them the ones
+        # that moved most in any engine: by instructions, or a busy machine
+        # would choose them
         my @programs = %last<programs>.map(-> $p {
-            my %v = @engines.map(-> $e { $e => program-seconds(@history, $p, $e) });
-            %( title => short($p), runs => @history, marks => marks-of(@history),
-               values => %v, ratios => against(%v, @engines, @engines[0]),
+            my @parts = |parts-before(@earlier, %last, $p, @engines), here(@history, $p, @engines, ?@earlier);
+            %( title => short($p), :@parts, points => @parts.map({ +.<points> }).sum,
                moved => max(0, |@engines.map(-> $e { |program-progress(@history, $p, $e).grep(*.defined).map({ .log.abs }) })) )
-        }).sort(-> %h { -%h<moved>, %h<title> }).list;
+        }).sort(-> %h { -%h<points>, -%h<moved>, %h<title> }).list;
         @parts.push: qq:to/PART/;
         <h2>Seconds</h2>
         <p class="sub">$SECONDS-SAYS Here that is %seconds<on> of $of programs.{too-few(%last)} After the seconds is how many times faster than Rakudo in the same run.</p>
@@ -229,8 +251,9 @@ sub the-history(@history --> Str) {
         <p class="sub">How many of the programs gave the right answer, or one that cannot be checked.</p>
         {timeline(%answers, @engines, &colour, :unit(''), :$of, :label('How many programs each engine answered in each run'))}
         <h2>Program by program</h2>
-        <p class="sub">The seconds of each program, each chart on its own log scale. The programs that moved most, by instructions, come first. Grey is again a busy machine. Point at a run for its numbers.</p>
-        {panels(@programs, @engines, &colour, :label('Seconds each engine took for each program in each run'))}
+        <p class="sub">The seconds of each program, each chart on its own log scale: down is faster. Every point is one build, evenly spaced, and the dates are under them. Grey is again a busy machine. Point at a build for its numbers. The programs that moved most, by instructions, come first{@earlier ?? ' among those with the longest history' !! ''}.</p>
+        {earlier-says(@earlier)}
+        {stories(@programs, @engines, &colour, :label('Seconds each engine took for each program, build by build'))}
         PART
     }
     else {
@@ -259,7 +282,7 @@ sub the-history(@history --> Str) {
 }
 
 # The front page's summary: one panel per suite that has run more than once
-sub progress-section(@histories --> Str) {
+sub progress-section(@histories, %earlier --> Str) {
     my @h = @histories.grep({ .elems > 1 && .[0]<check> eq 'output' });
     return '' unless @h;
     my @engines = @h.map({ |.tail<engines>.list }).unique.sort({ @order.first($_, :k) // 99, $_ }).list;
@@ -268,11 +291,11 @@ sub progress-section(@histories --> Str) {
         %p<title> = @history.tail<title>.split(/ <[:(]> /)[0].trim;
         %p
     });
-    my $links = @h.map(-> @history { qq[<a href="{history-page(@history.tail)}">{esc(@history.tail<title>.split(/ <[:(]> /)[0].trim)}</a>] }).join(', ');
+    my $links = @h.map(-> @history { qq[<a href="{history-page(@history.tail)}">{esc(@history.tail<title>.split(/ <[:(]> /)[0].trim)}</a>{(%earlier{@history.tail<suite>} // []) ?? " (since %earlier{@history.tail<suite>}[0]<points>[0]<date>)" !! ''}] }).join(', ');
     qq:to/END/;
     <h3>Progress</h3>
-    <p class="sub">$SECONDS-SAYS Each suite has its own scale; point at a run for its seconds and its times Rakudo. From {@h.map(*.[0]<date>).min} to {@h.map(*.tail<date>).max}. Every program and every run, and the progress by instructions: {$links}.</p>
-    {panels(@panels, @engines, &colour, :columns(min(3, +@panels)), :deep(130), :label('Mean seconds of each engine in each run, per suite'))}
+    <p class="sub">$SECONDS-SAYS Each suite has its own scale; point at a run for its seconds and its times Rakudo. From {@h.map(*.[0]<date>).min} to {@h.map(*.tail<date>).max}. <b>A chart for every program</b>, every run, and the progress by instructions: {$links}.</p>
+    {panels(@panels, @engines, &colour, :columns(min(3, +@panels)), :label('Mean seconds of each engine in each run, per suite'))}
     END
 }
 
@@ -352,6 +375,11 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
     for @runs.map(*<machine>).unique -> $m {
         my @mine = @runs.grep(*<machine> eq $m);
         my @suites = @mine.map(*<suite>).unique;
+        # timings from before this site, kept apart from its own runs
+        my %earlier = @suites.map(-> $s {
+            my $d = $here.add("earlier/$m/$s");
+            $s => $d.d ?? $d.dir.grep(*.ends-with('.tsv')).sort.map({ read-earlier($_) }).Array !! []
+        });
         my @parts;
         for @suites -> $s {
             my @history = @mine.grep(*<suite> eq $s).sort(*<stamp>);
@@ -375,7 +403,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
                             !! timeline(history-of(@history, %last<engines>, -> $e { @history.map(-> %r { (%r<about>{$e}:exists) ?? answers-of(%r, $e) !! Int }) }), %last<engines>, &colour, :unit(''), :of(+%last<programs>), :label('How many programs each engine passed in each run')));
                 my $f = $o.add(history-page(%last));
                 mkdir $f.parent;
-                $f.spurt(the-history(@history));
+                $f.spurt(the-history(@history, (%earlier{$s} // []).list));
             }
             @parts.push: qq:to/END/;
             <h3><a href="{run-page(%last)}">{esc(%last<title>)}</a></h3>
@@ -388,7 +416,7 @@ sub MAIN(Str :$out = 'site-build', Str :$results = ~$here.add('results')) {
             END
         }
         my %any = @mine.tail;
-        @parts.unshift: progress-section(@suites.map(-> $s { @mine.grep(*<suite> eq $s).sort(*<stamp>).Array }));
+        @parts.unshift: progress-section(@suites.map(-> $s { @mine.grep(*<suite> eq $s).sort(*<stamp>).Array }), %earlier);
         @sections.push: qq[<h2>{esc($m)} <span class="thin">{esc(%any<system> // '')}</span></h2>\n] ~ @parts.join("\n");
     }
 

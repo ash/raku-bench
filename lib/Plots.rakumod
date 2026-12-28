@@ -271,12 +271,12 @@ sub busy-stretches(%h --> List) {
     @out.list
 }
 
-# A grey band behind them, for the charts in seconds; named where there is room
-sub busy-bands(%h, &px, $y, $height, $size = 0 --> Str) {
+# A grey band behind them, for the charts in seconds
+sub busy-bands(%h, &px, $y, $height, $size --> Str) {
     busy-stretches(%h).map(-> $b {
         my ($a, $z) = px($b[0]) - 6, px($b[1]) + 6;
         qq[<rect x="{f1($a)}" y="{f1($y)}" width="{f1($z - $a)}" height="{f1($height)}" fill="#efeee8"/>]
-        ~ ($size ?? qq[<text x="{f1($z + 3)}" y="{f1($y + $height - 4)}" font-size="$size" fill="#8a8a83">busy</text>] !! '')
+        ~ qq[<text x="{f1($z + 3)}" y="{f1($y + $height - 4)}" font-size="$size" fill="#8a8a83">busy</text>]
     }).join
 }
 
@@ -410,13 +410,12 @@ sub timeline(%h, @all-engines, &colour, Str :$unit = '×', :$of, Str :$label = '
 
 #| Many histories in seconds side by side, each on its own log scale. Each has
 #| a `title`, `runs`, `values` and `ratios`, as in timeline.
-sub panels(@h, @all-engines, &colour, Int :$columns = 3, :$deep = 62, Str :$label = '' --> Str) is export {
+sub panels(@h, @all-engines, &colour, Int :$columns = 3, :$deep = 130, Str :$label = '' --> Str) is export {
     my @engines = drawn(@h, @all-engines);
     my @all = @h.map({ |defined-values($_, @engines) });
     return '' unless @all;
     my ($w, $left, $gap, $head) = 760, 44, 52, 22;   # the gap has the scale of the next one
-    my $dated = $deep > 90;            # room for the dates under each panel
-    my $foot = $dated ?? 26 !! 14;
+    my $foot = 26;
     my $wide = ($w - $left - $gap * ($columns - 1)) / $columns;
     my $tall = $head + $deep + $foot;
     my $svg = @h.kv.map(-> $i, %h {
@@ -425,10 +424,9 @@ sub panels(@h, @all-engines, &colour, Int :$columns = 3, :$deep = 62, Str :$labe
         my @mine = defined-values(%h, @engines);
         my ($lo, $hi) = @mine ?? second-ends(@mine) !! (0.1, 1);
         my @ticks = round-ticks($lo, $hi).list;
-        @ticks = @ticks[0, *-1] if $deep < 90 && @ticks > 3;
         my &px = x-scale(%h, $x0 + 6, $x0 + $wide - 6);
         my &py = -> $v { $y0 + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) };
-        my $grid = busy-bands(%h, &px, $y0, $deep, $dated ?? 10 !! 0) ~ @ticks.map(-> $t {
+        my $grid = busy-bands(%h, &px, $y0, $deep, 10) ~ @ticks.map(-> $t {
             my $y = f1(py($t));
             qq[<line x1="{f1($x0)}" x2="{f1($x0 + $wide)}" y1="$y" y2="$y" stroke="#e3e3de"/>]
             ~ qq[<text x="{f1($x0 - 5)}" y="{f1($y + 3.5)}" text-anchor="end" font-size="10" fill="#6c6c64">{brief($t)} s</text>]
@@ -437,16 +435,87 @@ sub panels(@h, @all-engines, &colour, Int :$columns = 3, :$deep = 62, Str :$labe
             my $x = f1(px(+$m));
             $grid ~= qq[<line x1="$x" x2="$x" y1="{f1($y0)}" y2="{f1($y0 + $deep)}" stroke="#c9a227" stroke-dasharray="3 3"/>];
         }
-        if $dated {
-            $grid ~= qq[<text x="{f1($x0)}" y="{f1($y0 + $deep + 15)}" font-size="10.5" fill="#6c6c64">{%h<runs>[0]<date>}</text>]
-                   ~ qq[<text x="{f1($x0 + $wide)}" y="{f1($y0 + $deep + 15)}" text-anchor="end" font-size="10.5" fill="#6c6c64">{%h<runs>.tail<date>}</text>];
-        }
-        my $name = %h<title>;
-        $name = $name.substr(0, 33) ~ '…' if !$dated && $name.chars > 34;
-        qq[<text x="{f1($x0)}" y="{f1($y0 - 7)}" font-size="{$dated ?? 12.5 !! 11}" fill="#26261f">{esc($name)}</text>]
+        $grid ~= qq[<text x="{f1($x0)}" y="{f1($y0 + $deep + 15)}" font-size="10.5" fill="#6c6c64">{%h<runs>[0]<date>}</text>]
+               ~ qq[<text x="{f1($x0 + $wide)}" y="{f1($y0 + $deep + 15)}" text-anchor="end" font-size="10.5" fill="#6c6c64">{%h<runs>.tail<date>}</text>];
+        qq[<text x="{f1($x0)}" y="{f1($y0 - 7)}" font-size="12.5" fill="#26261f">{esc(%h<title>)}</text>]
         ~ $grid ~ draw-lines(%h, @engines, &colour, &px, &py, :r(3), :seconds)
         ~ bands(%h, @engines, &px, $x0, $x0 + $wide, $y0 - $head + 4, $deep + $head - 4, ' s', %h<title>)
     }).join;
     my $h = ceiling(@h / $columns) * $tall;
     frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$svg}</svg>], legend(@engines, &colour))
+}
+
+my @MONTHS = <Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec>;
+sub day-name(Str $date --> Str) { my ($, $m, $d) = $date.split('-'); "@MONTHS[$m - 1] {+$d}" }
+
+#| A chart per program, two in a row, each on its own log scale. A program has a
+#| `title` and `parts`, the stretches of its history that were measured in one
+#| way. A part has a `name`, its `points` (each a `date`, a `build` and whether
+#| the machine was `busy`), and `values` and `ratios` per engine. The points are
+#| evenly spaced, and no line crosses from one part to the next.
+sub stories(@programs, @all-engines, &colour, Str :$label = '' --> Str) is export {
+    my sub values-in(%p, @e) { %p<parts>.map(-> %part { |@e.map({ |(%part<values>{$_} // []).grep(*.defined) }) }) }
+    my @engines = @all-engines.grep(-> $e { @programs.first({ values-in($_, [$e]).elems }) }).list;
+    return '' unless @engines;
+    my ($w, $left, $gap, $head, $deep, $foot) = 760, 46, 54, 34, 150, 34;
+    my $wide = ($w - $left - $gap) / 2;
+    my $tall = $head + $deep + $foot;
+    my $svg = @programs.kv.map(-> $i, %p {
+        my $x0 = $left + ($i % 2) * ($wide + $gap);
+        my $y0 = ($i div 2) * $tall + $head;
+        my @all = values-in(%p, @engines);
+        my ($lo, $hi) = @all ?? second-ends(@all) !! (0.1, 1);
+        my &py = -> $v { $y0 + $deep * (1 - ($v / $lo).log / ($hi / $lo).log) };
+        my $under = '';                    # the grey of busy runs, below the grid
+        my $s = qq[<text x="{f1($x0)}" y="{f1($y0 - 18)}" font-size="13" font-weight="600" fill="#26261f">{esc(%p<title>)}</text>];
+        $s ~= round-ticks($lo, $hi).map(-> $t {
+            my $y = f1(py($t));
+            qq[<line x1="{f1($x0)}" x2="{f1($x0 + $wide)}" y1="$y" y2="$y" stroke="#e3e3de"/>]
+            ~ qq[<text x="{f1($x0 - 5)}" y="{f1($y + 3.5)}" text-anchor="end" font-size="10" fill="#6c6c64">{brief($t)} s</text>]
+        }).join;
+
+        # a short part still gets the room its name needs
+        my @parts = %p<parts>.list;
+        my $least = @parts == 1 ?? $wide !! 52;
+        my $long = @parts.map({ +.<points> }).sum;
+        my @w = @parts.map({ max($least, $wide * .<points> / $long) });
+        my $over = @w.sum - $wide;
+        my $big = @w.first(@w.max, :k);
+        @w[$big] -= $over;
+
+        my $x = $x0;
+        for @parts.kv -> $k, %part {
+            my @pts = %part<points>.list;
+            my ($from, $slot) = $x, @w[$k] / @pts;
+            my &px = -> $n { $from + ($n + 0.5) * $slot };
+            for @pts.kv -> $n, %pt {
+                $under ~= qq[<rect x="{f1($from + $n * $slot)}" y="{f1($y0)}" width="{f1($slot)}" height="$deep" fill="#efeee8"/>] if %pt<busy>;
+            }
+            $s ~= qq[<line x1="{f1($from)}" x2="{f1($from)}" y1="{f1($y0 - 12)}" y2="{f1($y0 + $deep)}" stroke="#8a8a83" stroke-dasharray="2 3"/>] if $k;
+            $s ~= qq[<text x="{f1($from + ($k ?? 4 !! 0))}" y="{f1($y0 - 4)}" font-size="9.5" fill="#6c6c64">{esc(%part<name>)}</text>] if @parts > 1;
+            $s ~= qq[<text x="{f1($from + ($k ?? 4 !! 0))}" y="{f1($y0 + $deep + 14)}" font-size="10" fill="#6c6c64">{day-name(@pts[0]<date>)}</text>];
+            $s ~= @engines.map(-> $e {
+                my @v = (%part<values>{$e} // []).list;
+                my @at = (^@pts).grep({ @v[$_].defined });
+                # a build that was not timed leaves a gap
+                my @runs;
+                for @at -> $n { @runs && @runs.tail.tail == $n - 1 ?? @runs.tail.push($n) !! @runs.push([ $n ]) }
+                my $line = @runs.grep(* > 1).map(-> @r {
+                    qq[<polyline points="{@r.map({ f1(px($_)) ~ ',' ~ f1(py(@v[$_])) }).join(' ')}" fill="none" stroke="{colour($e)}" stroke-width="1.8" stroke-linejoin="round"{$e.ends-with('-exe') ?? ' stroke-dasharray="5 3"' !! ''}/>]
+                }).join;
+                my @marked = @pts <= 10 ?? @at !! (|@runs.grep(* == 1).map(*[0]), |@at.tail(1)).unique;
+                qq[<g class="s" data-name="{esc($e)}">{$line}{@marked.map({ mark($e, colour($e), px($_), py(@v[$_]), 3) }).join}</g>]
+            }).join;
+            $s ~= @pts.kv.map(-> $n, %pt {
+                my @said = @engines.grep({ (%part<values>{$_} // [])[$n].defined });
+                my $vals = @said.map(-> $e { esc($e) ~ '=' ~ both(%part<values>{$e}[$n], (%part<ratios>{$e} // [])[$n], &mean-of) }).join('|');
+                my $title = (%p<title>, %pt<date>, %pt<build>, %part<name>, ('busy machine' if %pt<busy>)).grep(*.chars).join(', ');
+                $vals ?? qq[<rect class="spot" x="{f1($from + $n * $slot)}" y="{f1($y0)}" width="{f1($slot)}" height="$deep" data-title="{esc($title)}" data-vals="$vals"/>] !! ''
+            }).join;
+            $x += @w[$k];
+        }
+        $under ~ $s
+    }).join;
+    my $h = ceiling(@programs / 2) * $tall;
+    frame(qq[<svg viewBox="0 0 $w $h" role="img" aria-label="{esc($label)}">{$svg}</svg>], legend(@engines, &colour)).subst('chart plot', 'chart plot tall')
 }
