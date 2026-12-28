@@ -2,7 +2,7 @@
 # name=Apple M4
 # source=https://raku.online/spec/dashboard/
 # from=sites/spec/src/data/dashboard.json of ash/raku.online at dd183ec101
-# how=the Mac of this page, the fastest of six runs of every release of Raku++ and of main in between. Rakudo was timed once for each of its releases, and its line is level in between. The last two builds are profile-guided, as releases are since v5.13.0; the ones this site times are not, and are slower.
+# how=this Mac, the fastest of six runs. The last two builds are profile-guided and so faster than those this site times
 # held=rakudo
 # program tools/bench/arrayops.raku=c5471a093a8c
 # program tools/bench/arraypush.raku=b21a5c9f1e02

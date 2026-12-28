@@ -44,9 +44,8 @@ sub MAIN(IO() $site, IO() $rakupp) {
     my $json = 'sites/spec/src/data/dashboard.json';
     my @points = from-json($site.add($json).slurp)<releases>.list;
     my $commit = git($site, 'log', '-1', '--format=%h', '--', $json);
-    for (bench => [ '1-apple-m3', 'Apple M3', 'another Mac', '' ], bench_m4 => [ '2-apple-m4', 'Apple M4', 'the Mac of this page',
-        ' The last two builds are profile-guided, as releases are since v5.13.0; the ones this site times are not, and are slower.' ]) -> $b {
-        my ($file, $name, $mac, $more) = |$b.value;
+    for (bench => [ '1-apple-m3', 'Apple M3', 'another Mac, the fastest of six runs' ], bench_m4 => [ '2-apple-m4', 'Apple M4', 'this Mac, the fastest of six runs. The last two builds are profile-guided and so faster than those this site times' ]) -> $b {
+        my ($file, $name, $how) = |$b.value;
         my (@rows, %hash, %last);
         for @points.grep({ .{$b.key} }) -> %p {
             my $build = %p<tag>.starts-with('v') ?? %p<tag> !! "main{%p<commit> ?? " %p<commit>" !! ''}";
@@ -66,8 +65,7 @@ sub MAIN(IO() $site, IO() $rakupp) {
             }
         }
         write-file 'rakupp-kernels', $file, %(
-            :$name, source => 'https://raku.online/spec/dashboard/', from => "$json of ash/raku.online at $commit", held => 'rakudo',
-            how => "$mac, the fastest of six runs of every release of Raku++ and of main in between. Rakudo was timed once for each of its releases, and its line is level in between.$more",
+            :$name, source => 'https://raku.online/spec/dashboard/', from => "$json of ash/raku.online at $commit", held => 'rakudo', :$how,
         ), %(%hash.grep(*.value)), @rows;
     }
 }

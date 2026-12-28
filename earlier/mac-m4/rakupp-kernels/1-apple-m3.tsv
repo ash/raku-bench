@@ -2,7 +2,7 @@
 # name=Apple M3
 # source=https://raku.online/spec/dashboard/
 # from=sites/spec/src/data/dashboard.json of ash/raku.online at dd183ec101
-# how=another Mac, the fastest of six runs of every release of Raku++ and of main in between. Rakudo was timed once for each of its releases, and its line is level in between.
+# how=another Mac, the fastest of six runs
 # held=rakudo
 # program tools/bench/arrayops.raku=c5471a093a8c
 # program tools/bench/arraypush.raku=b21a5c9f1e02
